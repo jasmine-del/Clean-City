@@ -1,0 +1,11 @@
+{% if report.status == "pending" %}
+    <span class="badge bg-warning text-dark">{{ report.get_status_display }}</span>
+{% elif report.status == "accepted" %}
+    <span class="badge bg-info text-dark">{{ report.get_status_display }}</span>
+{% elif report.status == "rejected" %}
+    <span class="badge bg-danger">{{ report.get_status_display }}</span>
+{% elif report.status == "in_progress" %}
+    <span class="badge bg-primary">{{ report.get_status_display }}</span>
+{% else %}
+    <span class="badge bg-success">{{ report.get_status_display }}</span>
+{% endif %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h3 class="mb-3">Notifications</h3>
+
+        {% if notifications %}
+            <div class="card auth-card">
+                <div class="list-group list-group-flush" style="border-radius: 16px; overflow: hidden;">
+                    {% for n in notifications %}
+                        <a href="{% url 'notification_open' n.pk %}"
+                           class="list-group-item list-group-item-action py-3 {% if not n.is_read %}bg-light{% endif %}">
+                            <div class="{% if not n.is_read %}fw-semibold{% endif %}">
+                                {{ n.message }}
+                                {% if not n.is_read %}<span class="badge bg-success ms-1">New</span>{% endif %}
+                            </div>
+                            <div class="text-muted small mt-1">{{ n.created_at|timesince }} ago</div>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <div class="card auth-card p-5 text-center">
+                <h5>No notifications yet</h5>
+                <p class="text-muted mb-0">You'll be notified here when your report is resolved or rejected.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

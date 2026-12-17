@@ -1,0 +1,231 @@
+
+<div class="modal fade community-event-modal"
+     id="eventModal{{ event.id }}"
+     tabindex="-1"
+     aria-labelledby="eventModalLabel{{ event.id }}"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <!-- Modal Header -->
+
+            <div class="modal-header">
+
+                <div class="modal-heading-label">
+
+                    <i class="bi bi-calendar2-event"></i>
+
+                    COMMUNITY EVENT
+
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+
+                </button>
+
+            </div>
+
+
+            <!-- Modal Body -->
+
+            <div class="modal-body">
+
+                <div class="event-modal-cover">
+
+                    {% if event.photo %}
+
+                        <img src="{{ event.photo.url }}"
+                             class="event-modal-image"
+                             alt="{{ event.title }}"
+                             loading="lazy">
+
+                    {% endif %}
+
+                    <span class="community-event-status {{ event.status }}">
+
+                        <span class="event-status-dot"></span>
+
+                        {{ event.status_label }}
+
+                    </span>
+
+                </div>
+
+                <div class="event-modal-information">
+
+                    <h2 id="eventModalLabel{{ event.id }}">
+
+                        {{ event.title }}
+
+                    </h2>
+
+                    <p class="event-modal-intro">
+
+                        Be part of the CleanCity community.
+
+                    </p>
+
+
+                    <!-- Event Meta Information -->
+
+                    <div class="event-modal-meta">
+
+                        <div class="event-modal-meta-item">
+
+                            <div class="event-meta-icon">
+
+                                <i class="bi bi-calendar4"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span>EVENT DATE</span>
+
+                                <strong>
+
+                                    {{ event.event_date|date:"F d, Y" }}
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="event-modal-meta-item">
+
+                            <div class="event-meta-icon">
+
+                                <i class="bi bi-geo-alt"></i>
+
+                            </div>
+
+                            <div>
+
+                                <span>LOCATION</span>
+
+                                <strong>
+
+                                    {{ event.place_name }}
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Full Description -->
+
+                    <div class="event-modal-description">
+
+                        <span class="section-eyebrow">
+
+                            EVENT INFORMATION
+
+                        </span>
+
+                        <h4>About this event</h4>
+
+                        <div class="event-full-description">
+
+                            {{ event.description|linebreaksbr }}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Participation Information -->
+
+                    {% if event.can_join %}
+
+                        <div class="event-participation-info">
+
+                            <i class="bi bi-info-circle"></i>
+
+                            <p>
+
+                                Interested in participating?
+                                Select Join event to access the
+                                registration form.
+
+                            </p>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="event-participation-info completed-info">
+
+                            <i class="bi bi-check-circle"></i>
+
+                            <p>
+
+                                This event has been completed.
+                                Registration is no longer available.
+
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- Modal Footer -->
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="event-modal-close"
+                        data-bs-dismiss="modal">
+
+                    Close
+
+                </button>
+
+                {% if event.can_join %}
+
+                    <a href="{{ event.google_form_link }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="event-modal-join">
+
+                        Join event
+
+                        <i class="bi bi-arrow-up-right"></i>
+
+                    </a>
+
+                {% else %}
+
+                    <button type="button"
+                            class="community-completed-btn"
+                            disabled>
+
+                        <i class="bi bi-check2-circle"></i>
+
+                        Event completed
+
+                    </button>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,577 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}Waste Categories{% endblock %}
+
+{% block breadcrumb %}Waste Categories{% endblock %}
+
+{% block content %}
+
+<!-- Page Heading -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="welcome-label">
+            WASTE MANAGEMENT
+        </div>
+
+        <h1>Waste Categories</h1>
+
+        <p>
+            Organize and manage different types of waste.
+        </p>
+
+    </div>
+
+    <button type="button"
+            class="admin-btn add-category-btn"
+            id="addCategoryButton">
+
+        <i class="bi bi-plus-lg"></i>
+
+        Add category
+
+    </button>
+
+</div>
+
+<!-- Statistics Cards -->
+
+<div class="category-stats-grid">
+
+    <div class="stat-card total-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon green">
+                <i class="bi bi-layers"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Total Categories</p>
+
+        <h2>{{ total_categories }}</h2>
+
+        <div class="stat-bottom">
+            All available waste categories
+        </div>
+
+    </div>
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Active Categories</p>
+
+        <h2>{{ active_categories }}</h2>
+
+        <div class="stat-bottom">
+
+            <span class="status-dot resolved-dot"></span>
+
+            Available for waste reporting
+
+        </div>
+
+    </div>
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon amber">
+                <i class="bi bi-pause-circle"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Inactive Categories</p>
+
+        <h2>{{ inactive_categories }}</h2>
+
+        <div class="stat-bottom">
+
+            <span class="status-dot pending-dot"></span>
+
+            Hidden from citizen forms
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Categories Panel -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h3>All waste categories</h3>
+
+            <p>
+                Manage categories available to citizens.
+            </p>
+
+        </div>
+
+        <span class="panel-tag">
+            {{ page_obj.paginator.count }} records
+        </span>
+
+    </div>
+
+    <!-- Search and Filter -->
+
+    <form method="GET" class="category-filter">
+
+        <div class="search-input-wrapper category-search">
+
+            <i class="bi bi-search"></i>
+
+            <input type="search"
+                   name="search"
+                   value="{{ search }}"
+                   placeholder="Search categories..."
+                   class="admin-input"
+                   aria-label="Search categories">
+
+        </div>
+
+        <select name="status"
+                class="admin-input category-status-filter"
+                aria-label="Filter by status">
+
+            <option value="">All statuses</option>
+
+            <option value="active"
+                {% if selected_status == "active" %}
+                    selected
+                {% endif %}>
+                Active
+            </option>
+
+            <option value="inactive"
+                {% if selected_status == "inactive" %}
+                    selected
+                {% endif %}>
+                Inactive
+            </option>
+
+        </select>
+
+        <button type="submit" class="admin-btn">
+
+            <i class="bi bi-funnel"></i>
+
+            Filter
+
+        </button>
+
+        <a href="{% url 'admin_portal:categories' %}"
+           class="outline-btn">
+
+            Reset
+
+        </a>
+
+    </form>
+
+    <!-- Categories Table -->
+
+    <div class="table-responsive">
+
+        <table class="admin-table categories-table">
+
+            <thead>
+
+                <tr>
+                    <th>Category Name</th>
+                    <th>Category ID</th>
+                    <th>Total Reports</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for category in page_obj %}
+
+                <tr>
+
+                    <td>
+
+                        <div class="category-name-wrapper">
+
+                            <div class="category-icon">
+
+                                <i class="bi bi-layers"></i>
+
+                            </div>
+
+                            <div>
+
+                                <strong>{{ category.name }}</strong>
+
+                                <p>Waste category</p>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <span class="category-id">
+
+                            #{{ category.id|stringformat:"03d" }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'admin_portal:reports' %}?category={{ category.id }}"
+                           class="category-report-count">
+
+                            {{ category.report_count }}
+
+                            <i class="bi bi-arrow-up-right"></i>
+
+                        </a>
+
+                    </td>
+
+                    <td>
+
+                        {% if category.is_active %}
+
+                            <span class="status-badge status-resolved">
+
+                                <span></span>
+
+                                Active
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="status-badge status-inactive">
+
+                                <span></span>
+
+                                Inactive
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="category-actions">
+
+                            <!-- Edit -->
+
+                            <button type="button"
+                                    class="category-action-btn edit-category-btn"
+                                    data-name="{{ category.name }}"
+                                    data-active="{% if category.is_active %}true{% else %}false{% endif %}"
+                                    data-url="{% url 'admin_portal:category_update' category.id %}"
+                                    title="Edit category"
+                                    aria-label="Edit {{ category.name }}">
+
+                                <i class="bi bi-pencil-square"></i>
+
+                            </button>
+
+                            <!-- Activate / Deactivate -->
+
+                            <form method="POST"
+                                  action="{% url 'admin_portal:category_toggle' category.id %}"
+                                  class="category-toggle-form"
+                                  data-name="{{ category.name }}">
+
+                                {% csrf_token %}
+
+                                {% if category.is_active %}
+
+                                    <input type="hidden"
+                                           name="action"
+                                           value="deactivate">
+
+                                    <button type="submit"
+                                            class="category-action-btn deactivate-btn"
+                                            title="Deactivate category"
+                                            aria-label="Deactivate {{ category.name }}">
+
+                                        <i class="bi bi-x-circle"></i>
+
+                                    </button>
+
+                                {% else %}
+
+                                    <input type="hidden"
+                                           name="action"
+                                           value="activate">
+
+                                    <button type="submit"
+                                            class="category-action-btn activate-btn"
+                                            title="Activate category"
+                                            aria-label="Activate {{ category.name }}">
+
+                                        <i class="bi bi-check-circle"></i>
+
+                                    </button>
+
+                                {% endif %}
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="5">
+
+                        <div class="empty-state">
+
+                            <i class="bi bi-layers"></i>
+
+                            <h4>No categories found</h4>
+
+                            <p>
+                                Create a new category or adjust your filters.
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Pagination -->
+
+    <div class="pagination-wrapper">
+
+        <p>
+
+            Showing {{ page_obj.start_index }}
+            to {{ page_obj.end_index }}
+            of {{ page_obj.paginator.count }} categories
+
+        </p>
+
+        {% if page_obj.has_other_pages %}
+
+            <div class="pagination">
+
+                {% if page_obj.has_previous %}
+
+                    <a href="?{{ query_string }}&page={{ page_obj.previous_page_number }}"
+                       class="page-link">
+
+                        <i class="bi bi-chevron-left"></i>
+
+                    </a>
+
+                {% endif %}
+
+                {% for number in page_obj.paginator.page_range %}
+
+                    {% if number == page_obj.number %}
+
+                        <span class="page-link current">
+                            {{ number }}
+                        </span>
+
+                    {% elif number > page_obj.number|add:"-3" and number < page_obj.number|add:"3" %}
+
+                        <a href="?{{ query_string }}&page={{ number }}"
+                           class="page-link">
+
+                            {{ number }}
+
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+
+                    <a href="?{{ query_string }}&page={{ page_obj.next_page_number }}"
+                       class="page-link">
+
+                        <i class="bi bi-chevron-right"></i>
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+<!-- Add / Edit Category Modal -->
+
+<dialog class="category-modal"
+        id="categoryModal"
+        aria-labelledby="categoryModalTitle"
+        data-open="{% if open_modal %}true{% else %}false{% endif %}"
+        data-create-url="{% url 'admin_portal:category_create' %}">
+
+    <div class="modal-header">
+
+        <div class="modal-icon">
+            <i class="bi bi-layers"></i>
+        </div>
+
+        <button type="button"
+                class="modal-close"
+                id="closeCategoryModal"
+                aria-label="Close modal">
+
+            <i class="bi bi-x-lg"></i>
+
+        </button>
+
+    </div>
+
+    <div class="modal-heading">
+
+        <h2 id="categoryModalTitle">
+
+            {% if editing_category %}
+                Edit category
+            {% else %}
+                Add new category
+            {% endif %}
+
+        </h2>
+
+        <p>
+            Configure a waste category for citizen reports.
+        </p>
+
+    </div>
+
+    <form method="POST"
+          id="categoryForm"
+          action="{% if editing_category %}{% url 'admin_portal:category_update' editing_category.id %}{% else %}{% url 'admin_portal:category_create' %}{% endif %}">
+
+        {% csrf_token %}
+
+        <div id="categoryFormErrors">
+
+            {{ form.non_field_errors }}
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="{{ form.name.id_for_label }}">
+                Category name
+            </label>
+
+            {{ form.name }}
+
+            <div class="category-field-error">
+                {{ form.name.errors }}
+            </div>
+
+        </div>
+
+        <!-- Active Status -->
+
+        <div class="category-status-option">
+
+            <div>
+
+                <label for="{{ form.is_active.id_for_label }}">
+                    Active category
+                </label>
+
+                <p>
+                    Make this category available for new reports.
+                </p>
+
+            </div>
+
+            <label class="switch"
+                   aria-label="Active category">
+
+                {{ form.is_active }}
+
+                <span class="switch-slider"></span>
+
+            </label>
+
+        </div>
+
+        {{ form.is_active.errors }}
+
+        <div class="category-modal-footer">
+
+            <button type="button"
+                    class="outline-btn"
+                    id="cancelCategoryModal">
+
+                Cancel
+
+            </button>
+
+            <button type="submit"
+                    class="admin-btn"
+                    id="categorySubmitButton">
+
+                {% if editing_category %}
+                    Save changes
+                {% else %}
+                    Create category
+                {% endif %}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+{% endblock %}

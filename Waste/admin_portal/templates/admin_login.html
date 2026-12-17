@@ -1,0 +1,94 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login | CleanCity</title>
+
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=2">
+</head>
+
+<body class="login-body">
+
+    <div class="login-container">
+
+        <div class="login-banner">
+
+            <span class="brand">CleanCity.</span>
+
+            <div>
+                <h1>A cleaner city starts with us.</h1>
+
+                <p>
+                    Manage waste reports and build
+                    a cleaner community.
+                </p>
+            </div>
+
+            <span>CleanCity Administration</span>
+
+        </div>
+
+        <div class="login-content">
+
+            <div class="login-form">
+
+                <span class="eyebrow">ADMIN PORTAL</span>
+
+                <h1>Welcome back</h1>
+
+                <p>Sign in to your administrator account.</p>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    {{ form.non_field_errors }}
+
+                    <div class="form-group">
+
+                        <label for="id_username">
+                            Username
+                        </label>
+
+                        {{ form.username }}
+                        {{ form.username.errors }}
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="id_password">
+                            Password
+                        </label>
+
+                        {{ form.password }}
+                        {{ form.password.errors }}
+
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        Sign in
+                    </button>
+
+                </form>
+
+                <a href="{% url 'home' %}" class="back-link">
+                    &larr; Back to CleanCity
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,326 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block breadcrumb %}User Management{% endblock %}
+
+{% block content %}
+
+<!-- Page Heading -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="welcome-label">
+            CITIZEN MANAGEMENT
+        </div>
+
+        <h1>User Management</h1>
+
+        <p>
+            Monitor and manage registered CleanCity citizens.
+        </p>
+
+    </div>
+
+</div>
+
+<!-- Statistics Cards -->
+
+<div class="user-stats-grid">
+
+    <div class="stat-card total-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon green">
+                <i class="bi bi-people"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Total Citizens</p>
+
+        <h2>{{ total_users }}</h2>
+
+        <div class="stat-bottom">
+            All registered citizen accounts
+        </div>
+
+    </div>
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon green">
+                <i class="bi bi-person-check"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Active Citizens</p>
+
+        <h2>{{ active_users }}</h2>
+
+        <div class="stat-bottom">
+
+            <span class="status-dot resolved-dot"></span>
+
+            Citizens with active accounts
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- User Listing -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h3>Registered citizens</h3>
+
+            <p>Search and manage citizen accounts.</p>
+
+        </div>
+
+        <span class="panel-tag">
+
+            {{ page_obj.paginator.count }} records
+
+        </span>
+
+    </div>
+
+    <!-- Search and Filters -->
+
+    <form method="GET" class="category-filter">
+
+        <div class="search-input-wrapper category-search">
+
+            <i class="bi bi-search"></i>
+
+            <input type="search"
+                   name="search"
+                   value="{{ search }}"
+                   class="admin-input"
+                   placeholder="Search name, email, phone..."
+                   aria-label="Search citizens">
+
+        </div>
+
+        <button type="submit" class="admin-btn">
+
+            <i class="bi bi-funnel"></i>
+
+            Filter
+
+        </button>
+
+        <a href="{% url 'admin_portal:users' %}"
+           class="outline-btn">
+
+            Reset
+
+        </a>
+
+    </form>
+
+    <!-- Users Table -->
+
+    <div class="table-responsive">
+
+        <table class="admin-table users-table">
+
+            <thead>
+
+                <tr>
+                    <th>Citizen</th>
+                    <th>Phone Number</th>
+                    <th>Joined Date</th>
+                    <th>Total Reports</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for citizen in page_obj %}
+
+                <tr>
+
+                    <td>
+
+                        <div class="user-cell">
+
+                            <div class="user-table-avatar">
+
+                                {{ citizen.full_name|default:citizen.username|first|upper }}
+
+                            </div>
+
+                            <div class="user-cell-info">
+
+                                <strong>
+
+                                    {{ citizen.full_name|default:citizen.username }}
+
+                                </strong>
+
+                                <span>{{ citizen.email }}</span>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        {{ citizen.phone_number|default:"Not provided" }}
+
+                    </td>
+
+                    <td>
+
+                        {{ citizen.date_joined|date:"M d, Y" }}
+
+                    </td>
+
+                    <td>
+
+                        <span class="user-report-count">
+
+                            <i class="bi bi-clipboard-data"></i>
+
+                            {{ citizen.report_count }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'admin_portal:user_detail' citizen.id %}"
+                           class="view-report-btn">
+
+                            <i class="bi bi-eye"></i>
+
+                            View
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="5">
+
+                        <div class="empty-state">
+
+                            <i class="bi bi-people"></i>
+
+                            <h4>No citizens found</h4>
+
+                            <p>
+                                Try adjusting your search or filters.
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Pagination -->
+
+    <div class="pagination-wrapper">
+
+        <p>
+
+            Showing {{ page_obj.start_index }}
+            to {{ page_obj.end_index }}
+            of {{ page_obj.paginator.count }} citizens
+
+        </p>
+
+        {% if page_obj.has_other_pages %}
+
+            <div class="pagination">
+
+                {% if page_obj.has_previous %}
+
+                    <a href="?{{ query_string }}&page={{ page_obj.previous_page_number }}"
+                       class="page-link"
+                       aria-label="Previous page">
+
+                        <i class="bi bi-chevron-left"></i>
+
+                    </a>
+
+                {% endif %}
+
+                {% for number in page_obj.paginator.page_range %}
+
+                    {% if number == page_obj.number %}
+
+                        <span class="page-link current">
+
+                            {{ number }}
+
+                        </span>
+
+                    {% elif number > page_obj.number|add:"-3" and number < page_obj.number|add:"3" %}
+
+                        <a href="?{{ query_string }}&page={{ number }}"
+                           class="page-link">
+
+                            {{ number }}
+
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+
+                    <a href="?{{ query_string }}&page={{ page_obj.next_page_number }}"
+                       class="page-link"
+                       aria-label="Next page">
+
+                        <i class="bi bi-chevron-right"></i>
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Report #{{ report.pk }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+    #detailMap { height: 280px; border-radius: 12px; border: 1px solid #ced4da; }
+    .leaflet-control-attribution { font-size: 10px; opacity: 0.8; }
+
+    .photo-box { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #f1f3f5; border: 1px solid #dee2e6; }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-box.empty { display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; color: #6c757d; }
+
+    .photo-btn { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; position: relative; }
+    .photo-btn .view-hint { position: absolute; right: 10px; bottom: 10px; background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; }
+    .photo-btn:hover .view-hint { background: rgba(0, 0, 0, 0.85); }
+
+    #photoModal .modal-content { background: #111; border: none; border-radius: 16px; }
+    #photoModal .modal-header { border: none; }
+    #photoModal .modal-title { color: #fff; }
+    #photoModal .modal-body { text-align: center; padding-top: 0; }
+    #photoModal img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 8px; }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <a href="{% url 'report_list' %}" class="small">Back to my reports</a>
+
+        <div class="card auth-card p-4 mt-2 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">Report #{{ report.pk }}</h4>
+                {% include "reports/_status_badge.html" %}
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-sm-4 text-muted">Category</div>
+                <div class="col-sm-8">{{ report.category.name }}</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-sm-4 text-muted">Submitted</div>
+                <div class="col-sm-8">{{ report.created_at|date:"d M Y, H:i" }}</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-sm-4 text-muted">Last updated</div>
+                <div class="col-sm-8">{{ report.updated_at|date:"d M Y, H:i" }}</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-sm-4 text-muted">Description</div>
+                <div class="col-sm-8">{{ report.description|linebreaksbr }}</div>
+            </div>
+            {% if report.admin_remarks %}
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted">Message from authority</div>
+                    <div class="col-sm-8">{{ report.admin_remarks }}</div>
+                </div>
+            {% endif %}
+
+            <hr>
+
+            <h5 class="mb-3">Photos</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="text-muted small mb-1">Before (your photo)</div>
+                    <div class="photo-box">
+                        <button type="button" class="photo-btn" data-bs-toggle="modal" data-bs-target="#photoModal"
+                                data-full="{{ report.photo.url }}" data-title="Before (your photo)" aria-label="View full before photo">
+                            <img src="{{ report.photo.url }}" alt="Before photo">
+                            <span class="view-hint">View full photo</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small mb-1">After (cleaned up)</div>
+                    {% if report.after_photo %}
+                        <div class="photo-box">
+                            <button type="button" class="photo-btn" data-bs-toggle="modal" data-bs-target="#photoModal"
+                                    data-full="{{ report.after_photo.url }}" data-title="After (cleaned up)" aria-label="View full after photo">
+                                <img src="{{ report.after_photo.url }}" alt="After photo">
+                                <span class="view-hint">View full photo</span>
+                            </button>
+                        </div>
+                    {% else %}
+                        <div class="photo-box empty">
+                            Not resolved yet. The after photo will appear here once the waste is cleaned.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <h5 class="mb-3">Location</h5>
+            <div id="detailMap"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Full photo popup -->
+<div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="photoModalTitle"></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <img id="photoModalImg" src="" alt="Full photo">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+    // Full photo popup
+    document.querySelectorAll(".photo-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            document.getElementById("photoModalImg").src = btn.dataset.full;
+            document.getElementById("photoModalTitle").textContent = btn.dataset.title;
+        });
+    });
+
+    // Map
+    var lat = {{ report.latitude|stringformat:"f" }};
+    var lng = {{ report.longitude|stringformat:"f" }};
+
+    var map = L.map("detailMap").setView([lat, lng], 16);
+    map.attributionControl.setPrefix(false);
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        referrerPolicy: "strict-origin-when-cross-origin",
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    L.marker([lat, lng]).addTo(map);
+</script>
+{% endblock %}

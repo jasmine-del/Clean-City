@@ -1,0 +1,798 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Page Heading -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="welcome-label">
+            <span class="live-dot"></span>
+            ADMIN OVERVIEW
+        </div>
+
+        <h1>Dashboard overview</h1>
+
+        <p>
+            Here's what's happening with your city today.
+        </p>
+
+    </div>
+
+    <div class="date-display">
+
+        <i class="bi bi-calendar3"></i>
+
+        {% now "F d, Y" %}
+
+    </div>
+
+</div>
+
+<!-- Statistics Cards -->
+
+<div class="stats-grid">
+
+    <!-- Total Reports -->
+
+    <div class="stat-card total-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon green">
+                <i class="bi bi-clipboard-data"></i>
+            </div>
+
+            <i class="bi bi-arrow-up-right stat-arrow"></i>
+
+        </div>
+
+        <p class="stat-label">Total Reports</p>
+
+        <h2>{{ total_reports }}</h2>
+
+        <div class="stat-bottom">
+            All submitted waste reports
+        </div>
+
+    </div>
+
+    <!-- Pending Reports -->
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon amber">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Pending Reports</p>
+
+        <h2>{{ pending_reports }}</h2>
+
+        <div class="stat-bottom">
+            <span class="status-dot pending-dot"></span>
+            Awaiting admin review
+        </div>
+
+    </div>
+
+    <!-- Accepted Reports -->
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon blue">
+                <i class="bi bi-patch-check"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Accepted Reports</p>
+
+        <h2>{{ accepted_reports }}</h2>
+
+        <div class="stat-bottom">
+            <span class="status-dot accepted-dot"></span>
+            Verified waste reports
+        </div>
+
+    </div>
+
+    <!-- In Progress -->
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon purple">
+                <i class="bi bi-truck"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">In Progress</p>
+
+        <h2>{{ in_progress_reports }}</h2>
+
+        <div class="stat-bottom">
+            <span class="status-dot progress-dot"></span>
+            Cleanup in progress
+        </div>
+
+    </div>
+
+    <!-- Resolved Reports -->
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon green">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Resolved Reports</p>
+
+        <h2>{{ resolved_reports }}</h2>
+
+        <div class="stat-bottom">
+            <span class="status-dot resolved-dot"></span>
+            Successfully cleaned
+        </div>
+
+    </div>
+
+    <!-- Rejected Reports -->
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon red">
+                <i class="bi bi-x-circle"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Rejected Reports</p>
+
+        <h2>{{ rejected_reports }}</h2>
+
+        <div class="stat-bottom">
+            <span class="status-dot rejected-dot"></span>
+            Invalid or rejected reports
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Secondary Statistics -->
+
+<div class="summary-grid">
+
+    <a href="{% url 'admin_portal:users' %}"
+       class="summary-card clickable-summary">
+
+        <div class="stat-icon green">
+            <i class="bi bi-people"></i>
+        </div>
+
+        <div>
+            <p>Registered Citizens</p>
+            <h3>{{ total_users }}</h3>
+        </div>
+
+        <i class="bi bi-arrow-up-right summary-arrow"></i>
+
+    </a>
+
+    <a href="{% url 'admin_portal:categories' %}"
+       class="summary-card clickable-summary">
+
+        <div class="stat-icon blue">
+            <i class="bi bi-layers"></i>
+        </div>
+
+        <div>
+            <p>Active Waste Categories</p>
+            <h3>{{ total_categories }}</h3>
+        </div>
+
+        <i class="bi bi-arrow-up-right summary-arrow"></i>
+
+    </a>
+
+    <div class="summary-card">
+
+        <div class="stat-icon green">
+            <i class="bi bi-graph-up-arrow"></i>
+        </div>
+
+        <div>
+            <p>Resolution Rate</p>
+            <h3>{{ resolution_rate }}%</h3>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Charts -->
+
+<div class="charts-grid">
+
+    <!-- Reporting Activity -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+
+            <div>
+
+                <h3>Reporting activity</h3>
+
+                <p>Waste reports submitted over time</p>
+
+            </div>
+
+            <span class="panel-tag">Last 7 days</span>
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="activityChart"></canvas>
+
+        </div>
+
+    </section>
+
+    <!-- Resolution Rate -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+
+            <div>
+
+                <h3>Resolution overview</h3>
+
+                <p>Overall cleanup performance</p>
+
+            </div>
+
+        </div>
+
+        <div class="doughnut-container">
+
+            <canvas id="resolutionChart"></canvas>
+
+            <div class="doughnut-center">
+
+                <strong>{{ resolution_rate }}%</strong>
+
+                <span>Resolved</span>
+
+            </div>
+
+        </div>
+
+        <div class="chart-legend">
+
+            <div>
+
+                <span class="legend-dot green-bg"></span>
+
+                Resolved
+
+                <strong>{{ resolved_reports }}</strong>
+
+            </div>
+
+            <div>
+
+                <span class="legend-dot gray-bg"></span>
+
+                Not resolved
+
+                <strong id="remainingReports"></strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- Recent Reports and Categories -->
+
+<div class="bottom-grid">
+
+    <!-- Recent Reports -->
+
+    <section class="panel reports-panel">
+
+        <div class="panel-heading">
+
+            <div>
+
+                <h3>Recent waste reports</h3>
+
+                <p>Latest reports submitted by citizens</p>
+
+            </div>
+
+            <a href="{% url 'admin_portal:reports' %}"
+                class="view-report-btn">
+
+                View all reports
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="admin-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Report</th>
+                        <th>Reported by</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for report in recent_reports %}
+
+                    <tr>
+
+                        <td>
+
+                            <div class="report-info">
+
+                                {% if report.photo %}
+
+                                    <img src="{{ report.photo.url }}"
+                                         class="report-image"
+                                         alt="Waste evidence">
+
+                                {% else %}
+
+                                    <div class="report-placeholder">
+                                        <i class="bi bi-image"></i>
+                                    </div>
+
+                                {% endif %}
+
+                                <a href="{% url 'admin_portal:report_detail' report.id %}">
+                                    <strong>#{{ report.id }}</strong>
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            {% if not report.user.is_staff and not report.user.is_superuser %}
+                                <a href="{% url 'admin_portal:user_detail' report.user.id %}"
+                                   class="citizen-name-link">
+                                    {{ report.user.full_name|default:report.user.username }}
+                                </a>
+                            {% else %}
+                                <span class="table-user">
+                                    {{ report.user.full_name|default:report.user.username }}
+                                </span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ report.category.name }}</td>
+
+                        <td>
+
+                            {{ report.created_at|date:"M d, Y" }}
+
+                        </td>
+
+                        <td>
+
+                            <span class="status-badge status-{{ report.status }}">
+
+                                <span></span>
+
+                                {{ report.get_status_display }}
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="5">
+
+                            <div class="empty-state">
+
+                                <i class="bi bi-inbox"></i>
+
+                                <h4>No reports yet</h4>
+
+                                <p>New waste reports will appear here.</p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- Waste Categories -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+
+            <div>
+
+                <h3>Waste categories</h3>
+
+                <p>Reports by waste type</p>
+
+            </div>
+
+        </div>
+
+        <div class="category-chart">
+
+            <canvas id="categoryChart"></canvas>
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- Safe Django to JavaScript Data -->
+
+{{ chart_labels|json_script:"chart-labels" }}
+
+{{ chart_data|json_script:"chart-data" }}
+
+{{ category_labels|json_script:"category-labels" }}
+
+{{ category_data|json_script:"category-data" }}
+
+{{ total_reports|json_script:"total-reports" }}
+
+{{ resolved_reports|json_script:"resolved-reports" }}
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+
+    const chartLabels = JSON.parse(
+        document.getElementById("chart-labels").textContent
+    );
+
+    const chartData = JSON.parse(
+        document.getElementById("chart-data").textContent
+    );
+
+    const categoryLabels = JSON.parse(
+        document.getElementById("category-labels").textContent
+    );
+
+    const categoryData = JSON.parse(
+        document.getElementById("category-data").textContent
+    );
+
+    const totalReports = JSON.parse(
+        document.getElementById("total-reports").textContent
+    );
+
+    const resolvedReports = JSON.parse(
+        document.getElementById("resolved-reports").textContent
+    );
+
+    const remainingReports = totalReports - resolvedReports;
+
+    document.getElementById("remainingReports").textContent =
+        remainingReports;
+
+    Chart.defaults.font.family = "Inter";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = "#829087";
+
+    // Reporting Activity Chart
+
+    const activityCanvas =
+        document.getElementById("activityChart");
+
+    const context = activityCanvas.getContext("2d");
+
+    const gradient = context.createLinearGradient(0, 0, 0, 270);
+
+    gradient.addColorStop(0, "rgba(44, 130, 87, 0.20)");
+    gradient.addColorStop(1, "rgba(44, 130, 87, 0.01)");
+
+    new Chart(activityCanvas, {
+
+        type: "line",
+
+        data: {
+
+            labels: chartLabels,
+
+            datasets: [{
+
+                label: "Waste reports",
+
+                data: chartData,
+
+                borderColor: "#2c8257",
+
+                backgroundColor: gradient,
+
+                borderWidth: 2.5,
+
+                fill: true,
+
+                tension: 0.4,
+
+                pointRadius: 4,
+
+                pointBackgroundColor: "#ffffff",
+
+                pointBorderColor: "#2c8257",
+
+                pointHoverRadius: 6
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    display: false
+                }
+
+            },
+
+            scales: {
+
+                x: {
+
+                    grid: {
+                        display: false
+                    },
+
+                    border: {
+                        display: false
+                    }
+
+                },
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    },
+
+                    grid: {
+                        color: "#edf1ee"
+                    },
+
+                    border: {
+                        display: false
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+    // Resolution Doughnut Chart
+
+    new Chart(
+
+        document.getElementById("resolutionChart"),
+
+        {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: ["Resolved", "Not resolved"],
+
+                datasets: [{
+
+                    data: totalReports > 0
+                        ? [resolvedReports, remainingReports]
+                        : [0, 1],
+
+                    backgroundColor: [
+                        "#2c8257",
+                        "#eaf0ec"
+                    ],
+
+                    borderWidth: 0,
+
+                    borderRadius: 5,
+
+                    hoverOffset: 0
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                cutout: "78%",
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        enabled: totalReports > 0
+                    }
+
+                }
+
+            }
+
+        }
+
+    );
+
+    // Waste Category Chart
+
+    new Chart(
+
+        document.getElementById("categoryChart"),
+
+        {
+
+            type: "bar",
+
+            data: {
+
+                labels: categoryLabels,
+
+                datasets: [{
+
+                    label: "Reports",
+
+                    data: categoryData,
+
+                    backgroundColor: "#6aab86",
+
+                    borderRadius: 6,
+
+                    barThickness: 15
+
+                }]
+
+            },
+
+            options: {
+
+                indexAxis: "y",
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                },
+
+                scales: {
+
+                    x: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0
+                        },
+
+                        grid: {
+                            color: "#edf1ee"
+                        },
+
+                        border: {
+                            display: false
+                        }
+
+                    },
+
+                    y: {
+
+                        grid: {
+                            display: false
+                        },
+
+                        border: {
+                            display: false
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    );
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,1151 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}Reports & Analytics{% endblock %}
+
+{% block breadcrumb %}Analytics{% endblock %}
+
+{% block content %}
+
+<!-- Page Heading -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="welcome-label">
+            PERFORMANCE INSIGHTS
+        </div>
+
+        <h1>Reports & Analytics</h1>
+
+        <p>
+            Understand your city's waste management performance.
+        </p>
+
+    </div>
+
+    <a href="{% url 'admin_portal:export_analytics' %}?date_from={{ date_from|date:'Y-m-d' }}&date_to={{ date_to|date:'Y-m-d' }}&category={{ selected_category|urlencode }}"
+       class="admin-btn analytics-export-btn">
+
+        <i class="bi bi-download"></i>
+
+        Export CSV
+
+    </a>
+
+</div>
+
+<!-- Analytics Filters -->
+
+<section class="panel analytics-filter-panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h3>Analytics filters</h3>
+
+            <p>
+                Select a date range and waste category.
+            </p>
+
+        </div>
+
+        <div class="stat-icon green">
+            <i class="bi bi-funnel"></i>
+        </div>
+
+    </div>
+
+    <form method="GET">
+
+        <div class="analytics-filter-grid">
+
+            <div class="filter-field">
+
+                <label for="dateFrom">From date</label>
+
+                <input type="date"
+                       id="dateFrom"
+                       name="date_from"
+                       value="{{ date_from|date:'Y-m-d' }}"
+                       class="admin-input"
+                       max="{% now 'Y-m-d' %}"
+                       required>
+
+            </div>
+
+            <div class="filter-field">
+
+                <label for="dateTo">To date</label>
+
+                <input type="date"
+                       id="dateTo"
+                       name="date_to"
+                       value="{{ date_to|date:'Y-m-d' }}"
+                       class="admin-input"
+                       max="{% now 'Y-m-d' %}"
+                       required>
+
+            </div>
+
+            <div class="filter-field">
+
+                <label for="categoryFilter">
+                    Waste category
+                </label>
+
+                <select name="category"
+                        id="categoryFilter"
+                        class="admin-input">
+
+                    <option value="">All categories</option>
+
+                    {% for category in categories %}
+
+                        <option value="{{ category.id }}"
+                            {% if selected_category == category.id|stringformat:"s" %}
+                                selected
+                            {% endif %}>
+
+                            {{ category.name }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="analytics-filter-footer">
+
+            <div class="analytics-period">
+
+                <i class="bi bi-calendar3"></i>
+
+                {{ date_from|date:"M d, Y" }}
+                —
+                {{ date_to|date:"M d, Y" }}
+
+            </div>
+
+            <div class="filter-actions">
+
+                <a href="{% url 'admin_portal:analytics' %}"
+                   class="outline-btn">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                    Reset
+
+                </a>
+
+                <button type="submit" class="admin-btn">
+
+                    <i class="bi bi-funnel"></i>
+
+                    Apply filters
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</section>
+
+<!-- Analytics Statistics -->
+
+<div class="stats-grid analytics-stats-grid">
+
+    <!-- Total Reports -->
+
+    <div class="stat-card total-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon green">
+                <i class="bi bi-clipboard-data"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Total Reports</p>
+
+        <h2>{{ stats.total }}</h2>
+
+        <div class="stat-bottom">
+            Reports in selected period
+        </div>
+
+    </div>
+
+    <!-- Resolved Reports -->
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Resolved Reports</p>
+
+        <h2>{{ stats.resolved }}</h2>
+
+        <div class="stat-bottom">
+
+            <span class="status-dot resolved-dot"></span>
+
+            Successfully cleaned
+
+        </div>
+
+    </div>
+
+    <!-- Pending Reports -->
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon amber">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Pending Reports</p>
+
+        <h2>{{ stats.pending }}</h2>
+
+        <div class="stat-bottom">
+
+            <span class="status-dot pending-dot"></span>
+
+            Awaiting administrator review
+
+        </div>
+
+    </div>
+
+    <!-- Rejected Reports -->
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon red">
+                <i class="bi bi-x-circle"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Rejected Reports</p>
+
+        <h2>{{ stats.rejected }}</h2>
+
+        <div class="stat-bottom">
+
+            <span class="status-dot rejected-dot"></span>
+
+            Invalid or rejected reports
+
+        </div>
+
+    </div>
+
+    <!-- Resolution Rate -->
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon green">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Resolution Rate</p>
+
+        <h2>{{ resolution_rate }}%</h2>
+
+        <div class="stat-bottom">
+
+            Percentage of reports resolved
+
+        </div>
+
+    </div>
+
+    <!-- Reporting Citizens -->
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon blue">
+                <i class="bi bi-people"></i>
+            </div>
+
+        </div>
+
+        <p class="stat-label">Reporting Citizens</p>
+
+        <h2>{{ stats.reporting_citizens }}</h2>
+
+        <div class="stat-bottom">
+            Citizens who submitted reports
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Reporting Trends -->
+
+<section class="panel analytics-trend-panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h3>Waste reporting trends</h3>
+
+            <p>
+                Daily waste report submissions during the selected period.
+            </p>
+
+        </div>
+
+        <span class="panel-tag">
+            Daily activity
+        </span>
+
+    </div>
+
+    <div class="analytics-trend-chart">
+
+        <canvas id="analyticsTrendChart"></canvas>
+
+    </div>
+
+</section>
+
+<!-- Distribution Charts -->
+
+<div class="analytics-charts-grid">
+
+    <!-- Status Distribution -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+
+            <div>
+
+                <h3>Report status distribution</h3>
+
+                <p>Current status of submitted reports.</p>
+
+            </div>
+
+        </div>
+
+        <div class="analytics-doughnut">
+
+            <canvas id="analyticsStatusChart"></canvas>
+
+            <div class="doughnut-center">
+
+                <strong>{{ stats.total }}</strong>
+
+                <span>Total reports</span>
+
+            </div>
+
+        </div>
+
+        <div class="analytics-status-list">
+
+            <div class="analytics-status-row">
+
+                <span class="status-dot pending-dot"></span>
+
+                <span>Pending</span>
+
+                <strong>{{ stats.pending }}</strong>
+
+            </div>
+
+            <div class="analytics-status-row">
+
+                <span class="status-dot accepted-dot"></span>
+
+                <span>Accepted</span>
+
+                <strong>{{ stats.accepted }}</strong>
+
+            </div>
+
+            <div class="analytics-status-row">
+
+                <span class="status-dot progress-dot"></span>
+
+                <span>In Progress</span>
+
+                <strong>{{ stats.in_progress }}</strong>
+
+            </div>
+
+            <div class="analytics-status-row">
+
+                <span class="status-dot resolved-dot"></span>
+
+                <span>Resolved</span>
+
+                <strong>{{ stats.resolved }}</strong>
+
+            </div>
+
+            <div class="analytics-status-row">
+
+                <span class="status-dot rejected-dot"></span>
+
+                <span>Rejected</span>
+
+                <strong>{{ stats.rejected }}</strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Waste Categories -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+
+            <div>
+
+                <h3>Waste category distribution</h3>
+
+                <p>
+                    Identify the most frequently reported waste types.
+                </p>
+
+            </div>
+
+        </div>
+
+        {% if category_distribution %}
+
+            <div class="analytics-category-chart">
+
+                <canvas id="analyticsCategoryChart"></canvas>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state analytics-empty">
+
+                <i class="bi bi-bar-chart"></i>
+
+                <h4>No category data</h4>
+
+                <p>
+                    No waste reports match the selected filters.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+<!-- Category Breakdown -->
+
+<section class="panel analytics-table-panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h3>Waste category breakdown</h3>
+
+            <p>Detailed distribution of reported waste.</p>
+
+        </div>
+
+        <div class="stat-icon green">
+
+            <i class="bi bi-layers"></i>
+
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="admin-table analytics-table">
+
+            <thead>
+
+                <tr>
+                    <th>Waste Category</th>
+                    <th>Total Reports</th>
+                    <th>Share of Reports</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for item in category_distribution %}
+
+                <tr>
+
+                    <td>
+
+                        <div class="category-name-wrapper">
+
+                            <div class="category-icon">
+
+                                <i class="bi bi-layers"></i>
+
+                            </div>
+
+                            <strong>{{ item.category__name }}</strong>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <strong>{{ item.total }}</strong>
+
+                    </td>
+
+                    <td>
+
+                        {% widthratio item.total stats.total 100 as percentage %}
+
+                        <div class="analytics-progress-wrapper">
+
+                            <div class="analytics-progress-track">
+
+                                <div class="analytics-progress-fill"
+                                     style="width: {{ percentage }}%">
+
+                                </div>
+
+                            </div>
+
+                            <span>{{ percentage }}%</span>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="3">
+
+                        <div class="empty-state">
+
+                            <i class="bi bi-inbox"></i>
+
+                            <h4>No records available</h4>
+
+                            <p>
+                                Try selecting a different date range.
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- Top Reporting Citizens -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h3>Top reporting citizens</h3>
+
+            <p>
+
+                Citizens with the highest number of reports
+                during the selected period.
+
+            </p>
+
+        </div>
+
+        <span class="panel-tag">Top 10 citizens</span>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="admin-table analytics-table">
+
+            <thead>
+
+                <tr>
+                    <th>Rank</th>
+                    <th>Citizen</th>
+                    <th>Total Reports</th>
+                    <th>Resolved Reports</th>
+                    <th>Resolution Rate</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for citizen in top_citizens %}
+
+                <tr>
+
+                    <td>
+
+                        <span class="citizen-rank {% if forloop.counter == 1 %}first-rank{% endif %}">
+
+                            {{ forloop.counter|stringformat:"02d" }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <div class="user-cell">
+
+                            <div class="user-table-avatar">
+
+                                {{ citizen.user__full_name|default:citizen.user__username|first|upper }}
+
+                            </div>
+
+                            <div class="user-cell-info">
+
+                                <strong>
+
+                                    {{ citizen.user__full_name|default:citizen.user__username }}
+
+                                </strong>
+
+                                <span>
+
+                                    {{ citizen.user__email }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <strong>{{ citizen.total_reports }}</strong>
+
+                    </td>
+
+                    <td>
+
+                        <span class="resolved-count">
+
+                            {{ citizen.resolved_reports }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        {% widthratio citizen.resolved_reports citizen.total_reports 100 as citizen_percentage %}
+
+                        <div class="analytics-progress-wrapper">
+
+                            <div class="analytics-progress-track">
+
+                                <div class="analytics-progress-fill"
+                                     style="width: {{ citizen_percentage }}%">
+
+                                </div>
+
+                            </div>
+
+                            <span>{{ citizen_percentage }}%</span>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'admin_portal:user_detail' citizen.user__id %}"
+                           class="view-report-btn">
+
+                            <i class="bi bi-eye"></i>
+
+                            View
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="6">
+
+                        <div class="empty-state">
+
+                            <i class="bi bi-people"></i>
+
+                            <h4>No citizen activity</h4>
+
+                            <p>
+
+                                Reporting citizens will appear here
+                                when reports are available.
+
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- Chart Data -->
+
+{{ trend_labels|json_script:"trend-labels" }}
+
+{{ trend_data|json_script:"trend-data" }}
+
+{{ status_labels|json_script:"status-labels" }}
+
+{{ status_data|json_script:"status-data" }}
+
+{{ category_labels|json_script:"category-labels" }}
+
+{{ category_data|json_script:"category-data" }}
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // Read Django data safely
+
+        function getData(id) {
+
+            return JSON.parse(
+                document.getElementById(id).textContent
+            );
+
+        }
+
+        const trendLabels = getData("trend-labels");
+        const trendData = getData("trend-data");
+
+        const statusLabels = getData("status-labels");
+        const statusData = getData("status-data");
+
+        const categoryLabels = getData("category-labels");
+        const categoryData = getData("category-data");
+
+
+        // Validate Date Range
+
+        const dateFrom = document.getElementById("dateFrom");
+
+        const dateTo = document.getElementById("dateTo");
+
+
+        function validateDateRange() {
+
+            if (dateFrom.value > dateTo.value) {
+
+                dateTo.setCustomValidity(
+                    "End date must be after or equal to the start date."
+                );
+
+            } else {
+
+                dateTo.setCustomValidity("");
+
+            }
+
+        }
+
+        dateFrom.addEventListener("change", validateDateRange);
+
+        dateTo.addEventListener("change", validateDateRange);
+
+
+        // Check if Chart.js is available
+
+        if (typeof Chart === "undefined") return;
+
+
+        // Global Chart Styling
+
+        Chart.defaults.font.family = "Inter";
+
+        Chart.defaults.font.size = 12;
+
+        Chart.defaults.color = "#819087";
+
+
+        // Reporting Trend Chart
+
+        const trendCanvas =
+            document.getElementById("analyticsTrendChart");
+
+        const ctx = trendCanvas.getContext("2d");
+
+        const gradient = ctx.createLinearGradient(
+            0, 0, 0, 300
+        );
+
+        gradient.addColorStop(
+            0, "rgba(44, 130, 87, 0.20)"
+        );
+
+        gradient.addColorStop(
+            1, "rgba(44, 130, 87, 0.01)"
+        );
+
+        new Chart(trendCanvas, {
+
+            type: "line",
+
+            data: {
+
+                labels: trendLabels,
+
+                datasets: [{
+
+                    label: "Waste reports",
+
+                    data: trendData,
+
+                    borderColor: "#2c8257",
+
+                    backgroundColor: gradient,
+
+                    borderWidth: 2.5,
+
+                    fill: true,
+
+                    tension: 0.3,
+
+                    pointRadius: trendLabels.length > 31 ? 0 : 4,
+
+                    pointBackgroundColor: "#ffffff",
+
+                    pointBorderColor: "#2c8257",
+
+                    pointHoverRadius: 6
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                interaction: {
+
+                    mode: "index",
+
+                    intersect: false
+
+                },
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                },
+
+                scales: {
+
+                    x: {
+
+                        ticks: {
+                            maxTicksLimit: 10
+                        },
+
+                        grid: {
+                            display: false
+                        },
+
+                        border: {
+                            display: false
+                        }
+
+                    },
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0
+                        },
+
+                        grid: {
+                            color: "#edf1ee"
+                        },
+
+                        border: {
+                            display: false
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+
+        // Status Distribution Chart
+
+        const hasReports = statusData.some(
+            value => value > 0
+        );
+
+        new Chart(
+
+            document.getElementById("analyticsStatusChart"),
+
+            {
+
+                type: "doughnut",
+
+                data: {
+
+                    labels: hasReports
+                        ? statusLabels
+                        : ["No reports"],
+
+                    datasets: [{
+
+                        data: hasReports
+                            ? statusData
+                            : [1],
+
+                        backgroundColor: hasReports
+                            ? [
+                                "#dfa43d",
+                                "#528bd4",
+                                "#986bce",
+                                "#438a5d",
+                                "#d56b6b"
+                              ]
+                            : ["#eaf0ec"],
+
+                        borderWidth: 0,
+
+                        borderRadius: 4,
+
+                        spacing: hasReports ? 3 : 0,
+
+                        hoverOffset: 3
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    cutout: "76%",
+
+                    plugins: {
+
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            enabled: hasReports
+                        }
+
+                    }
+
+                }
+
+            }
+
+        );
+
+
+        // Category Distribution Chart
+
+        const categoryCanvas =
+            document.getElementById("analyticsCategoryChart");
+
+        if (categoryCanvas) {
+
+            categoryCanvas.parentElement.style.height =
+                Math.max(260, categoryLabels.length * 38) + "px";
+
+            new Chart(categoryCanvas, {
+
+                type: "bar",
+
+                data: {
+
+                    labels: categoryLabels,
+
+                    datasets: [{
+
+                        label: "Total reports",
+
+                        data: categoryData,
+
+                        backgroundColor: "#6aab86",
+
+                        hoverBackgroundColor: "#438a5d",
+
+                        borderRadius: 6,
+
+                        maxBarThickness: 22
+
+                    }]
+
+                },
+
+                options: {
+
+                    indexAxis: "y",
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+
+                        legend: {
+                            display: false
+                        }
+
+                    },
+
+                    scales: {
+
+                        x: {
+
+                            beginAtZero: true,
+
+                            ticks: {
+                                precision: 0
+                            },
+
+                            grid: {
+                                color: "#edf1ee"
+                            },
+
+                            border: {
+                                display: false
+                            }
+
+                        },
+
+                        y: {
+
+                            grid: {
+                                display: false
+                            },
+
+                            border: {
+                                display: false
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

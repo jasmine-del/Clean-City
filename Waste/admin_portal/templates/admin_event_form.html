@@ -1,0 +1,20 @@
+{% extends 'admin_base.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block breadcrumb %}{{ page_title }}{% endblock %}
+{% block content %}
+<a class="detail-back" href="{% url 'admin_portal:events' %}"><i class="bi bi-arrow-left"></i> Back to Community Events</a>
+<div class="page-heading"><div><h1>{{ page_title }}</h1><p>Share an activity with the CleanCity community.</p></div></div>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.non_field_errors }}<div class="event-form-grid"><section class="panel"><div class="panel-heading"><div><h3>Event information</h3><p>Provide details about the activity.</p></div></div>{% for field in form %}{% if field.name != 'photo' %}<div class="form-group event-form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</section><div class="detail-column"><section class="panel"><div class="panel-heading"><h3>Event photograph</h3></div><img id="eventPhotoPreview" class="event-photo-preview" alt="Event preview" {% if event.photo %}src="{{ event.photo.url }}"{% else %}hidden{% endif %}><label class="upload-zone" for="{{ form.photo.id_for_label }}"><i class="bi bi-cloud-arrow-up"></i><strong>Upload event photo</strong><span>Image file, maximum 5 MB</span></label><div class="event-file-input">{{ form.photo }}{{ form.photo.errors }}</div></section><section class="panel"><div class="event-publish-info">Everyone can view this event. The website's join button closes after the event date.</div><button class="admin-btn publish-event-btn" type="submit">{% if editing %}Save changes{% else %}Publish Event{% endif %}</button><a class="outline-btn cancel-event-btn" href="{% url 'admin_portal:events' %}">Cancel</a></section></div></div></form>
+{% endblock %}
+{% block extra_js %}<script>
+const eventInput = document.getElementById('id_photo');
+const eventPreview = document.getElementById('eventPhotoPreview');
+let eventPreviewURL;
+eventInput.addEventListener('change', () => {
+ const file = eventInput.files[0];
+ if (!file) return;
+ if (file.size > 5 * 1024 * 1024 || !file.type.startsWith('image/')) { alert('Choose an image up to 5 MB.'); eventInput.value = ''; return; }
+ if (eventPreviewURL) URL.revokeObjectURL(eventPreviewURL);
+ eventPreviewURL = URL.createObjectURL(file); eventPreview.src = eventPreviewURL; eventPreview.hidden = false;
+});
+</script>{% endblock %}

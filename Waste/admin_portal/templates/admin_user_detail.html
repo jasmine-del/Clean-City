@@ -1,0 +1,508 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}Citizen Details{% endblock %}
+
+{% block breadcrumb %}Citizen Details{% endblock %}
+
+{% block content %}
+
+<!-- Back Navigation -->
+
+<a href="{% url 'admin_portal:users' %}"
+   class="detail-back">
+
+    <i class="bi bi-arrow-left"></i>
+
+    Back to User Management
+
+</a>
+
+<!-- Page Heading -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="welcome-label">
+            CITIZEN MANAGEMENT
+        </div>
+
+        <h1>Citizen Details</h1>
+
+        <p>
+            View personal information and waste reporting activity.
+        </p>
+
+    </div>
+
+</div>
+
+<!-- Citizen Profile Card -->
+
+<section class="panel citizen-detail-card">
+
+    <div class="citizen-cover"></div>
+
+    <div class="citizen-detail-body">
+
+        <div class="citizen-detail-header">
+
+            <div class="citizen-identity">
+
+                <div class="citizen-large-avatar">
+
+                    {{ citizen.full_name|default:citizen.username|first|upper }}
+
+                </div>
+
+                <div class="citizen-identity-info">
+
+                    <h2>
+
+                        {{ citizen.full_name|default:citizen.username }}
+
+                    </h2>
+
+                    <p>
+
+                        Citizen #{{ citizen.id|stringformat:"05d" }}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Personal Information -->
+
+        <div class="citizen-info-heading">
+
+            <h3>Personal information</h3>
+
+            <p>Account and contact information.</p>
+
+        </div>
+
+        <div class="citizen-info-grid">
+
+            <div class="citizen-info-item">
+
+                <div class="info-icon">
+                    <i class="bi bi-person"></i>
+                </div>
+
+                <div>
+
+                    <span>Full name</span>
+
+                    <strong>
+                        {{ citizen.full_name|default:"Not provided" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="citizen-info-item">
+
+                <div class="info-icon">
+                    <i class="bi bi-at"></i>
+                </div>
+
+                <div>
+
+                    <span>Username</span>
+
+                    <strong style="font-size: 1.1rem; color: #2e7d32;">{{ citizen.username }}</strong>
+
+                </div>
+
+            </div>
+
+            <div class="citizen-info-item">
+
+                <div class="info-icon">
+                    <i class="bi bi-envelope"></i>
+                </div>
+
+                <div>
+
+                    <span>Email address</span>
+
+                    <strong>{{ citizen.email }}</strong>
+
+                </div>
+
+            </div>
+
+            <div class="citizen-info-item">
+
+                <div class="info-icon">
+                    <i class="bi bi-telephone"></i>
+                </div>
+
+                <div>
+
+                    <span>Phone number</span>
+
+                    <strong>
+                        {{ citizen.phone_number|default:"Not provided" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="citizen-info-item">
+
+                <div class="info-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+
+                <div>
+
+                    <span>Address</span>
+
+                    <strong>
+                        {{ citizen.address|default:"Not provided" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="citizen-info-item">
+
+                <div class="info-icon">
+                    <i class="bi bi-calendar3"></i>
+                </div>
+
+                <div>
+
+                    <span>Joined date</span>
+
+                    <strong>
+
+                        {{ citizen.date_joined|date:"F d, Y" }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="citizen-info-item">
+
+                <div class="info-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <div>
+
+                    <span>Last login</span>
+
+                    <strong>
+
+                        {% if citizen.last_login %}
+
+                            {{ citizen.last_login|date:"M d, Y - h:i A" }}
+
+                        {% else %}
+
+                            Never logged in
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="citizen-info-item">
+
+                <div class="info-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+
+                <div>
+
+                    <span>Account type</span>
+
+                    <strong>Citizen</strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Reporting Statistics -->
+
+<div class="section-heading">
+
+    <h2>Reporting activity</h2>
+
+    <p>Overview of this citizen's waste reports.</p>
+
+</div>
+
+<!-- Waste Reporting History -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <h3>Waste reporting history</h3>
+
+            <p>
+                All waste reports submitted by this citizen.
+            </p>
+
+        </div>
+
+        <span class="panel-tag">
+
+            {{ page_obj.paginator.count }} reports
+
+        </span>
+
+    </div>
+
+    <form method="GET" class="user-history-filter">
+
+        <select name="status"
+                class="admin-input"
+                aria-label="Filter report status">
+
+            <option value="">All report statuses</option>
+
+            {% for value, label in statuses %}
+
+                <option value="{{ value }}"
+                    {% if selected_status == value %}
+                        selected
+                    {% endif %}>
+
+                    {{ label }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit" class="admin-btn">
+
+            <i class="bi bi-funnel"></i>
+
+            Filter
+
+        </button>
+
+        <a href="{% url 'admin_portal:user_detail' citizen.id %}"
+           class="outline-btn">
+
+            Reset
+
+        </a>
+
+    </form>
+
+    <div class="table-responsive">
+
+        <table class="admin-table reports-table">
+
+            <thead>
+
+                <tr>
+                    <th>Report ID</th>
+                    <th>Waste Category</th>
+                    <th>Submitted Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for report in page_obj %}
+
+                <tr>
+
+                    <td>
+
+                        <div class="report-info">
+
+                            {% if report.photo %}
+
+                                <img src="{{ report.photo.url }}"
+                                     class="report-image"
+                                     loading="lazy"
+                                     alt="Waste evidence">
+
+                            {% else %}
+
+                                <div class="report-placeholder">
+
+                                    <i class="bi bi-image"></i>
+
+                                </div>
+
+                            {% endif %}
+
+                            <strong>#{{ report.id }}</strong>
+
+                        </div>
+
+                    </td>
+
+                    <td>{{ report.category.name }}</td>
+
+                    <td>
+
+                        {{ report.created_at|date:"M d, Y" }}
+
+                    </td>
+
+                    <td>
+
+                        <span class="status-badge status-{{ report.status }}">
+
+                            <span></span>
+
+                            {{ report.get_status_display }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'admin_portal:report_detail' report.id %}"
+                           class="view-report-btn">
+
+                            <i class="bi bi-eye"></i>
+
+                            View report
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="5">
+
+                        <div class="empty-state">
+
+                            <i class="bi bi-clipboard-x"></i>
+
+                            <h4>No reports found</h4>
+
+                            <p>
+
+                                No waste reports match the current filter.
+
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Pagination -->
+
+    <div class="pagination-wrapper">
+
+        <p>
+
+            Showing {{ page_obj.start_index }}
+            to {{ page_obj.end_index }}
+            of {{ page_obj.paginator.count }} reports
+
+        </p>
+
+        {% if page_obj.has_other_pages %}
+
+            <div class="pagination">
+
+                {% if page_obj.has_previous %}
+
+                    <a href="?{{ query_string }}&page={{ page_obj.previous_page_number }}"
+                       class="page-link"
+                       aria-label="Previous page">
+
+                        <i class="bi bi-chevron-left"></i>
+
+                    </a>
+
+                {% endif %}
+
+                {% for number in page_obj.paginator.page_range %}
+
+                    {% if number == page_obj.number %}
+
+                        <span class="page-link current">
+
+                            {{ number }}
+
+                        </span>
+
+                    {% elif number > page_obj.number|add:"-3" and number < page_obj.number|add:"3" %}
+
+                        <a href="?{{ query_string }}&page={{ number }}"
+                           class="page-link">
+
+                            {{ number }}
+
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+
+                    <a href="?{{ query_string }}&page={{ page_obj.next_page_number }}"
+                       class="page-link"
+                       aria-label="Next page">
+
+                        <i class="bi bi-chevron-right"></i>
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

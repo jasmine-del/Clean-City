@@ -1,0 +1,809 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Community Events | CleanCity{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community_events.css' %}">
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-page">
+
+    <!-- Breadcrumb -->
+
+    <div class="community-breadcrumb">
+
+        <a href="{% url 'home' %}">Home</a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <span>Community Events</span>
+
+    </div>
+
+
+    <!-- Hero Section -->
+
+    <section class="community-hero">
+
+        <div class="community-hero-content">
+
+            <div class="community-eyebrow">
+
+                <span></span>
+
+                THE CLEANCITY COMMUNITY
+
+            </div>
+
+            <h1>
+
+                A cleaner city<br>
+                starts <em>with us.</em>
+
+            </h1>
+
+            <p>
+                Connect with your community, participate in
+                local initiatives and help create a cleaner,
+                greener tomorrow.
+            </p>
+
+            <a href="#communityEvents"
+               class="hero-explore-btn">
+
+                Explore events
+
+                <i class="bi bi-arrow-down-right"></i>
+
+            </a>
+
+        </div>
+
+        <!-- Decorative Background -->
+
+        <div class="community-hero-decoration"
+             aria-hidden="true">
+
+            <div class="hero-circle circle-one"></div>
+
+            <div class="hero-circle circle-two"></div>
+
+            <div class="hero-circle circle-three"></div>
+
+            <i class="bi bi-flower1"></i>
+
+        </div>
+
+    </section>
+
+
+    <!-- Community Information -->
+
+    <section class="community-info-strip">
+
+        <div class="community-info-item">
+
+            <i class="bi bi-people"></i>
+
+            <div>
+                <strong>Community driven</strong>
+                <span>Make a difference together</span>
+            </div>
+
+        </div>
+
+        <div class="community-info-item">
+
+            <i class="bi bi-globe-asia-australia"></i>
+
+            <div>
+                <strong>Environmental impact</strong>
+                <span>Build a greener tomorrow</span>
+            </div>
+
+        </div>
+
+        <div class="community-info-item">
+
+            <i class="bi bi-heart"></i>
+
+            <div>
+                <strong>Open to everyone</strong>
+                <span>Everyone is welcome</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Events Section -->
+
+    <section class="community-events-section"
+             id="communityEvents">
+
+        <div class="community-section-heading">
+
+            <div>
+
+                <span class="section-eyebrow">
+                    GET INVOLVED
+                </span>
+
+                <h2>Community events</h2>
+
+                <p>
+                    Discover upcoming activities and explore
+                    our past community initiatives.
+                </p>
+
+            </div>
+
+            <div class="events-heading-icon">
+
+                <i class="bi bi-calendar2-week"></i>
+
+            </div>
+
+        </div>
+
+
+        <!-- Event Filters -->
+
+        <div class="community-toolbar">
+
+            <div class="community-tabs"
+                 role="group"
+                 aria-label="Filter community events">
+
+                <button type="button"
+                        class="community-tab active"
+                        data-filter="upcoming"
+                        aria-pressed="true">
+
+                    Upcoming
+
+                    <span id="upcomingCount">0</span>
+
+                </button>
+
+                <button type="button"
+                        class="community-tab"
+                        data-filter="ongoing"
+                        aria-pressed="false">
+
+                    Happening Today
+
+                    <span id="ongoingCount">0</span>
+
+                </button>
+
+                <button type="button"
+                        class="community-tab"
+                        data-filter="completed"
+                        aria-pressed="false">
+
+                    Past Events
+
+                    <span id="completedCount">0</span>
+
+                </button>
+
+            </div>
+
+
+            <!-- Search -->
+
+            <div class="community-search">
+
+                <i class="bi bi-search"></i>
+
+                <input type="search"
+                       id="eventSearch"
+                       placeholder="Search events..."
+                       aria-label="Search events">
+
+            </div>
+
+        </div>
+
+
+        <!-- Results Count -->
+
+        <div class="community-results">
+
+            <p id="eventResults" aria-live="polite"></p>
+
+            <span>
+                <i class="bi bi-grid"></i>
+                Community activities
+            </span>
+
+        </div>
+
+
+        <!-- Events Grid -->
+
+        <div class="community-events-grid"
+             id="eventsGrid">
+
+
+            <!-- Upcoming and Ongoing Events -->
+
+            {% for event in upcoming_events %}
+
+                <article class="community-event-card"
+                         data-status="{{ event.status }}">
+
+                    <div class="community-event-image">
+
+                        {% if event.photo %}
+
+                            <img src="{{ event.photo.url }}"
+                                 alt="{{ event.title }}"
+                                 loading="lazy">
+
+                        {% else %}
+
+                            <div class="event-image-placeholder">
+                                <i class="bi bi-image"></i>
+                            </div>
+
+                        {% endif %}
+
+                        <span class="community-event-status {{ event.status }}">
+
+                            <span class="event-status-dot"></span>
+
+                            {{ event.status_label }}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="community-event-body">
+
+                        <div class="community-event-date">
+
+                            <i class="bi bi-calendar4"></i>
+
+                            {{ event.event_date|date:"d M Y"|upper }}
+
+                        </div>
+
+                        <h3>{{ event.title }}</h3>
+
+                        <div class="community-event-location">
+
+                            <i class="bi bi-geo-alt"></i>
+
+                            <span>{{ event.place_name }}</span>
+
+                        </div>
+
+                        <div class="community-description">
+
+                            {{ event.description|linebreaksbr }}
+
+                        </div>
+
+
+                        <!-- Card Actions -->
+
+                        <div class="community-card-actions">
+
+                            <button type="button"
+                                    class="event-details-btn"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#eventModal{{ event.id }}">
+
+                                View details
+
+                                <i class="bi bi-arrow-right"></i>
+
+                            </button>
+
+                            {% if event.can_join %}
+
+                                <a href="{{ event.google_form_link }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="community-join-btn">
+
+                                    Join event
+
+                                    <i class="bi bi-arrow-up-right"></i>
+
+                                </a>
+
+                            {% else %}
+
+                                <button type="button"
+                                        class="community-completed-btn"
+                                        disabled>
+
+                                    Completed
+
+                                </button>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+
+            <!-- Completed Events -->
+
+            {% for event in completed_events %}
+
+                <article class="community-event-card completed-card"
+                         data-status="completed">
+
+                    <div class="community-event-image">
+
+                        {% if event.photo %}
+
+                            <img src="{{ event.photo.url }}"
+                                 alt="{{ event.title }}"
+                                 loading="lazy">
+
+                        {% else %}
+
+                            <div class="event-image-placeholder">
+                                <i class="bi bi-image"></i>
+                            </div>
+
+                        {% endif %}
+
+                        <span class="community-event-status completed">
+
+                            <i class="bi bi-check-circle-fill"></i>
+
+                            Completed
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="community-event-body">
+
+                        <div class="community-event-date">
+
+                            <i class="bi bi-calendar4"></i>
+
+                            {{ event.event_date|date:"d M Y"|upper }}
+
+                        </div>
+
+                        <h3>{{ event.title }}</h3>
+
+                        <div class="community-event-location">
+
+                            <i class="bi bi-geo-alt"></i>
+
+                            <span>{{ event.place_name }}</span>
+
+                        </div>
+
+                        <div class="community-description">
+
+                            {{ event.description|linebreaksbr }}
+
+                        </div>
+
+                        <div class="community-card-actions">
+
+                            <button type="button"
+                                    class="event-details-btn"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#eventModal{{ event.id }}">
+
+                                View details
+
+                                <i class="bi bi-arrow-right"></i>
+
+                            </button>
+
+                            <button type="button"
+                                    class="community-completed-btn"
+                                    disabled>
+
+                                <i class="bi bi-check2"></i>
+
+                                Completed
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- Empty State -->
+
+        <div class="community-empty"
+             id="communityEmpty"
+             hidden>
+
+            <div class="community-empty-icon">
+
+                <i class="bi bi-calendar2-x"></i>
+
+            </div>
+
+            <h3 id="emptyTitle">
+
+                No events available
+
+            </h3>
+
+            <p id="emptyDescription">
+
+                New community activities will appear here.
+
+            </p>
+
+            <button type="button"
+                    class="empty-reset-btn"
+                    id="resetEvents">
+
+                Explore upcoming events
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- Bottom Banner -->
+
+    <section class="community-bottom-banner">
+
+        <div class="bottom-banner-decoration"
+             aria-hidden="true">
+
+            <i class="bi bi-globe-asia-australia"></i>
+
+        </div>
+
+        <div class="bottom-banner-content">
+
+            <span>EVERY ACTION MATTERS</span>
+
+            <h2>
+
+                Better communities.<br>
+                Cleaner cities.
+
+            </h2>
+
+            <p>
+                A sustainable future begins with the choices
+                we make today. Be part of the change.
+            </p>
+
+        </div>
+
+        <a href="{% url 'report_create' %}"
+           class="bottom-banner-btn">
+
+            Report waste
+
+            <i class="bi bi-arrow-up-right"></i>
+
+        </a>
+
+    </section>
+
+</div>
+
+
+<!-- Event Details Modals -->
+
+{% for event in upcoming_events %}
+
+    {% include "community_event_modal.html" %}
+
+{% endfor %}
+
+{% for event in completed_events %}
+
+    {% include "community_event_modal.html" %}
+
+{% endfor %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const tabs = document.querySelectorAll(".community-tab");
+
+        const cards = Array.from(
+            document.querySelectorAll(".community-event-card")
+        );
+
+        const searchInput = document.getElementById("eventSearch");
+
+        const emptyState = document.getElementById("communityEmpty");
+
+        const emptyTitle = document.getElementById("emptyTitle");
+
+        const emptyDescription = document.getElementById(
+            "emptyDescription"
+        );
+
+        const results = document.getElementById("eventResults");
+
+        const resetButton = document.getElementById("resetEvents");
+
+        let activeFilter = "upcoming";
+
+
+        // Count Events
+
+        const counts = {
+            upcoming: 0,
+            ongoing: 0,
+            completed: 0
+        };
+
+        cards.forEach(function (card) {
+
+            const status = card.dataset.status;
+
+            if (status in counts) {
+                counts[status]++;
+            }
+
+        });
+
+        document.getElementById("upcomingCount").textContent =
+            counts.upcoming;
+
+        document.getElementById("ongoingCount").textContent =
+            counts.ongoing;
+
+        document.getElementById("completedCount").textContent =
+            counts.completed;
+
+
+        // Change Active Tab
+
+        function selectTab(filter) {
+
+            activeFilter = filter;
+
+            tabs.forEach(function (tab) {
+
+                const isActive =
+                    tab.dataset.filter === filter;
+
+                tab.classList.toggle("active", isActive);
+
+                tab.setAttribute(
+                    "aria-pressed",
+                    String(isActive)
+                );
+
+            });
+
+            filterEvents();
+
+        }
+
+
+        // Filter and Search Events
+
+        function filterEvents() {
+
+            const search = searchInput.value
+                .trim()
+                .toLowerCase();
+
+            let visibleCount = 0;
+
+            cards.forEach(function (card) {
+
+                const status = card.dataset.status;
+
+                const title = card.querySelector("h3")
+                    .textContent.toLowerCase();
+
+                const location = card.querySelector(
+                    ".community-event-location"
+                ).textContent.toLowerCase();
+
+                const description = card.querySelector(
+                    ".community-description"
+                ).textContent.toLowerCase();
+
+                const matchesStatus =
+                    status === activeFilter;
+
+                const matchesSearch =
+                    title.includes(search) ||
+                    location.includes(search) ||
+                    description.includes(search);
+
+                const visible =
+                    matchesStatus && matchesSearch;
+
+                card.hidden = !visible;
+
+                if (visible) {
+                    visibleCount++;
+                }
+
+            });
+
+            results.textContent =
+                visibleCount === 1
+                    ? "Showing 1 event"
+                    : "Showing " + visibleCount + " events";
+
+            emptyState.hidden = visibleCount !== 0;
+
+            if (visibleCount === 0) {
+
+                if (search) {
+
+                    emptyTitle.textContent =
+                        "No matching events";
+
+                    emptyDescription.textContent =
+                        "Try searching with a different event name or location.";
+
+                    resetButton.textContent =
+                        "Clear search";
+
+                    resetButton.hidden = false;
+
+                } else if (activeFilter === "ongoing") {
+
+                    emptyTitle.textContent =
+                        "No events happening today";
+
+                    emptyDescription.textContent =
+                        "Explore upcoming activities and get involved.";
+
+                    resetButton.textContent =
+                        "Explore upcoming events";
+
+                    resetButton.hidden = false;
+
+                } else if (activeFilter === "completed") {
+
+                    emptyTitle.textContent =
+                        "No completed events yet";
+
+                    emptyDescription.textContent =
+                        "Past community activities will appear here.";
+
+                    resetButton.textContent =
+                        "Explore upcoming events";
+
+                    resetButton.hidden = false;
+
+                } else {
+
+                    emptyTitle.textContent =
+                        "No upcoming events";
+
+                    emptyDescription.textContent =
+                        "Check back soon for new community activities.";
+
+                    resetButton.textContent =
+                        counts.ongoing > 0
+                            ? "Explore today's events"
+                            : "Explore past events";
+
+                    resetButton.hidden =
+                        counts.completed === 0 &&
+                        counts.ongoing === 0;
+
+                }
+
+            }
+
+        }
+
+
+        // Tab Click Events
+
+        tabs.forEach(function (tab) {
+
+            tab.addEventListener("click", function () {
+
+                selectTab(this.dataset.filter);
+
+            });
+
+        });
+
+
+        // Live Search
+
+        searchInput.addEventListener("input", filterEvents);
+
+
+        // Reset Button
+
+        resetButton.addEventListener("click", function () {
+
+            if (searchInput.value.trim()) {
+
+                searchInput.value = "";
+
+                filterEvents();
+
+            } else if (activeFilter === "upcoming") {
+
+                selectTab(
+                    counts.ongoing > 0
+                        ? "ongoing"
+                        : "completed"
+                );
+
+            } else {
+
+                selectTab("upcoming");
+
+            }
+
+        });
+
+
+        // Initial Tab
+
+        if (counts.upcoming > 0) {
+
+            selectTab("upcoming");
+
+        } else if (counts.ongoing > 0) {
+
+            selectTab("ongoing");
+
+        } else if (counts.completed > 0) {
+
+            selectTab("completed");
+
+        } else {
+
+            selectTab("upcoming");
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

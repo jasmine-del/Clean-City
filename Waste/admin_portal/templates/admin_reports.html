@@ -1,0 +1,435 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}Waste Reports{% endblock %}
+
+{% block breadcrumb %}Waste Reports{% endblock %}
+
+{% block content %}
+
+<!-- Page Heading -->
+
+<div class="page-heading">
+
+    <div>
+        <div class="welcome-label">
+            WASTE MANAGEMENT
+        </div>
+
+        <h1>Waste Reports</h1>
+
+        <p>
+            Monitor and manage waste reports submitted by citizens.
+        </p>
+    </div>
+
+</div>
+
+<!-- Statistics -->
+
+<div class="report-stats-grid">
+
+    <div class="summary-card">
+        <div class="stat-icon green">
+            <i class="bi bi-clipboard-data"></i>
+        </div>
+
+        <div>
+            <p>Total Reports</p>
+            <h3>{{ total_reports }}</h3>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="stat-icon amber">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+
+        <div>
+            <p>Pending Review</p>
+            <h3>{{ pending_reports }}</h3>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="stat-icon purple">
+            <i class="bi bi-truck"></i>
+        </div>
+
+        <div>
+            <p>In Progress</p>
+            <h3>{{ in_progress_reports }}</h3>
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="stat-icon green">
+            <i class="bi bi-check2-circle"></i>
+        </div>
+
+        <div>
+            <p>Resolved</p>
+            <h3>{{ resolved_reports }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- Report Listing -->
+
+<section class="panel">
+
+    <div class="panel-heading">
+
+        <div>
+            <h3>All waste reports</h3>
+            <p>Search, filter and review reported waste.</p>
+        </div>
+
+        <span class="panel-tag">
+            {{ page_obj.paginator.count }} records
+        </span>
+
+    </div>
+
+    <!-- Search and Filters -->
+
+    <form method="GET" class="report-filter">
+
+        <div class="filter-grid">
+
+            <div class="filter-field search-field">
+
+                <label>Search reports</label>
+
+                <div class="search-input-wrapper">
+
+                    <i class="bi bi-search"></i>
+
+                    <input type="search"
+                           name="search"
+                           value="{{ search }}"
+                           placeholder="Report ID, citizen, description..."
+                           class="admin-input">
+
+                </div>
+
+            </div>
+
+            <div class="filter-field">
+
+                <label>Status</label>
+
+                <select name="status" class="admin-input">
+
+                    <option value="">All statuses</option>
+
+                    {% for value, label in statuses %}
+
+                        <option value="{{ value }}"
+                            {% if selected_status == value %}selected{% endif %}>
+
+                            {{ label }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="filter-field">
+
+                <label>Category</label>
+
+                <select name="category" class="admin-input">
+
+                    <option value="">All categories</option>
+
+                    {% for category in categories %}
+
+                        <option value="{{ category.id }}"
+                            {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+
+                            {{ category.name }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="filter-field">
+
+                <label>From date</label>
+
+                <input type="date"
+                       name="date_from"
+                       value="{{ date_from }}"
+                       class="admin-input">
+
+            </div>
+
+            <div class="filter-field">
+
+                <label>To date</label>
+
+                <input type="date"
+                       name="date_to"
+                       value="{{ date_to }}"
+                       class="admin-input">
+
+            </div>
+
+            <div class="filter-actions">
+
+                <button type="submit" class="admin-btn">
+
+                    <i class="bi bi-funnel"></i>
+                    Apply filters
+
+                </button>
+
+                <a href="{% url 'admin_portal:reports' %}"
+                   class="outline-btn">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <!-- Reports Table -->
+
+    <div class="table-responsive">
+
+        <table class="admin-table reports-table">
+
+            <thead>
+
+                <tr>
+                    <th>Report ID</th>
+                    <th>Reported by</th>
+                    <th>Category</th>
+                    <th>Submitted Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for report in page_obj %}
+
+                <tr>
+
+                    <td>
+                        <div class="report-info">
+
+                            {% if report.photo %}
+
+                                <img src="{{ report.photo.url }}"
+                                     class="report-image"
+                                     loading="lazy"
+                                     alt="Waste evidence">
+
+                            {% else %}
+
+                                <div class="report-placeholder">
+                                    <i class="bi bi-image"></i>
+                                </div>
+
+                            {% endif %}
+
+                            <a href="{% url 'admin_portal:report_detail' report.id %}">
+
+                                <strong>#{{ report.id }}</strong>
+
+                            </a>
+
+                        </div>
+                    </td>
+
+                    <td>
+
+                        <div class="table-citizen">
+
+                            {% if not report.user.is_staff and not report.user.is_superuser %}
+
+                                <a href="{% url 'admin_portal:user_detail' report.user.id %}"
+                                class="citizen-name-link">
+
+                                    {{ report.user.full_name|default:report.user.username }}
+
+                                </a>
+
+                            {% else %}
+
+                                <strong>
+                                    {{ report.user.full_name|default:report.user.username }}
+                                </strong>
+
+                            {% endif %}
+
+                            <span>{{ report.user.email }}</span>
+
+                        </div>
+
+                    </td>
+
+                    <td>{{ report.category.name }}</td>
+
+                    <td>
+
+                        <div class="table-citizen">
+
+                            <strong>
+                                {{ report.created_at|date:"M d, Y" }}
+                            </strong>
+
+                            <span>
+                                {{ report.created_at|date:"h:i A" }}
+                            </span>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <span class="status-badge status-{{ report.status }}">
+
+                            <span></span>
+
+                            {{ report.get_status_display }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'admin_portal:report_detail' report.id %}"
+                           class="view-report-btn">
+
+                            <i class="bi bi-eye"></i>
+
+                            View
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="6">
+
+                        <div class="empty-state">
+
+                            <i class="bi bi-clipboard-x"></i>
+
+                            <h4>No reports found</h4>
+
+                            <p>
+                                Try adjusting your search or filters.
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Pagination -->
+
+    <div class="pagination-wrapper">
+
+        <p>
+
+            Showing {{ page_obj.start_index }}
+            to {{ page_obj.end_index }}
+            of {{ page_obj.paginator.count }} reports
+
+        </p>
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="pagination">
+
+            {% if page_obj.has_previous %}
+
+                <a href="?{{ query_string }}&page={{ page_obj.previous_page_number }}"
+                   class="page-link"
+                   aria-label="Previous page">
+
+                    <i class="bi bi-chevron-left"></i>
+
+                </a>
+
+            {% endif %}
+
+            {% for number in page_obj.paginator.page_range %}
+
+                {% if number == page_obj.number %}
+
+                    <span class="page-link current">
+
+                        {{ number }}
+
+                    </span>
+
+                {% elif number > page_obj.number|add:"-3" and number < page_obj.number|add:"3" %}
+
+                    <a href="?{{ query_string }}&page={{ number }}"
+                       class="page-link">
+
+                        {{ number }}
+
+                    </a>
+
+                {% endif %}
+
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+
+                <a href="?{{ query_string }}&page={{ page_obj.next_page_number }}"
+                   class="page-link"
+                   aria-label="Next page">
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}
