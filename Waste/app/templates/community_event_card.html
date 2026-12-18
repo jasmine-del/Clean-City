@@ -1,0 +1,173 @@
+<div class="col-md-6 event-entry"
+     id="event-{{ event.id }}"
+     data-status="{{ event.status }}"
+     data-search="{{ event.title }} {{ event.place_name }} {{ event.description }}">
+
+
+    <article class="card h-100 rounded-2 overflow-hidden">
+
+
+        <!-- Event Image -->
+
+
+        {% if event.photo %}
+
+
+            <img src="{{ event.photo.url }}"
+                 class="card-img-top event-image"
+                 alt="{{ event.title }}"
+                 loading="lazy">
+
+
+        {% else %}
+
+
+            <div class="event-image bg-light d-flex
+                        align-items-center justify-content-center
+                        small text-secondary">
+
+                No event photo
+
+            </div>
+
+
+        {% endif %}
+
+
+        <!-- Card Content -->
+
+
+        <div class="card-body d-flex flex-column p-3 p-lg-4">
+
+
+            <!-- Event Date and Status -->
+
+
+            <div class="d-flex flex-wrap justify-content-between
+                        gap-2 small text-secondary mb-2">
+
+
+                <span>
+
+                    <i class="bi bi-calendar3 me-1"></i>
+
+                    {{ event.event_date|date:"d F Y" }}
+
+                </span>
+
+
+                {% if event.status == "ongoing" %}
+
+
+                    <span class="text-success">
+
+                        Happening today
+
+                    </span>
+
+
+                {% elif event.status == "completed" %}
+
+
+                    <span>
+
+                        Completed
+
+                    </span>
+
+
+                {% endif %}
+
+
+            </div>
+
+
+            <!-- Event Title -->
+
+
+            <h2 class="h5 event-title mb-2">
+
+                {{ event.title }}
+
+            </h2>
+
+
+            <!-- Location -->
+
+
+            <p class="small text-secondary mb-2 text-truncate">
+
+                <i class="bi bi-geo-alt me-1"></i>
+
+                {{ event.place_name }}
+
+            </p>
+
+
+            <!-- Short Description -->
+
+
+            <p class="event-summary text-secondary mb-3">
+
+                {{ event.description|striptags|truncatechars:145 }}
+
+            </p>
+
+
+            <!-- Action Buttons -->
+
+
+            <div class="d-flex flex-wrap justify-content-between
+                        align-items-center gap-2
+                        border-top pt-3 mt-auto">
+
+
+                <button type="button"
+                        class="btn btn-link text-success
+                               text-decoration-none p-0"
+                        data-bs-toggle="modal"
+                        data-bs-target="#eventModal{{ event.id }}">
+
+                    View details
+
+                </button>
+
+
+                {% if event.can_join %}
+
+
+                    <a href="{% url 'community_event_join' event.id %}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn btn-success btn-sm px-3">
+
+                        Join event
+
+                    </a>
+
+
+                {% else %}
+
+
+                    <button type="button"
+                            class="btn btn-outline-secondary btn-sm"
+                            disabled>
+
+                        Registration closed
+
+                    </button>
+
+
+                {% endif %}
+
+
+            </div>
+
+
+        </div>
+
+
+    </article>
+
+
+</div>

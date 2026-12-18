@@ -4,90 +4,657 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+          content="width=device-width, initial-scale=1">
 
     <title>Admin Login | CleanCity</title>
 
-    <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=2">
+    <!-- Bootstrap -->
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <!-- DM Sans Font -->
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        :root {
+            --green: #346b47;
+            --dark-green: #263e2e;
+            --background: #f5f7f4;
+            --border: #dce3dc;
+            --muted: #657269;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: var(--background);
+            color: #26332a;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 400;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button,
+        input {
+            font-family: inherit;
+        }
+
+        /* Navigation */
+
+        .login-navbar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+        }
+
+        .brand {
+            color: var(--dark-green);
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            text-decoration: none;
+        }
+
+        .website-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--green);
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .website-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Main Layout */
+
+        .login-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            padding: 55px 20px;
+        }
+
+        .login-shell {
+            width: 100%;
+            max-width: 1060px;
+            margin: auto;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* Login Section */
+
+        .login-section {
+            min-width: 0;
+            padding: 64px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-heading {
+            margin-bottom: 32px;
+        }
+
+        .login-heading h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            line-height: 1.3;
+            color: var(--dark-green);
+            margin-bottom: 10px;
+        }
+
+        .login-heading p {
+            color: var(--muted);
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Form Fields */
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #34453a;
+            margin-bottom: 9px;
+        }
+
+        .form-group input {
+            display: block;
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            color: #26332a;
+            background: #ffffff;
+            border: 1px solid #cfd8cf;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(52, 107, 71, 0.10);
+        }
+
+        .form-group input::placeholder {
+            color: #89948b;
+        }
+
+        /* Password Visibility */
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 50px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #68796d;
+            font-size: 18px;
+            padding: 5px;
+            cursor: pointer;
+        }
+
+        .password-toggle:hover {
+            color: var(--green);
+        }
+
+        /* Sign In Button */
+
+        .signin-button {
+            width: 100%;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: var(--green);
+            color: #ffffff;
+            border: 1px solid var(--green);
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 28px;
+            transition: background 0.2s;
+        }
+
+        .signin-button:hover {
+            background: #285639;
+            border-color: #285639;
+        }
+
+        .signin-button:focus-visible,
+        .password-toggle:focus-visible {
+            outline: 2px solid var(--green);
+            outline-offset: 3px;
+        }
+
+        /* Access Information */
+
+        .access-information {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            border-top: 1px solid var(--border);
+            padding-top: 22px;
+            margin-top: 30px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        .access-information i {
+            color: var(--green);
+            font-size: 17px;
+        }
+
+        /* Right Image Section */
+
+        .login-visual {
+            min-width: 0;
+            margin: 14px;
+            background: #e8efe7;
+            border-radius: 7px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .visual-image {
+            flex: 1;
+            min-height: 300px;
+            background-color: #dfe8dd;
+
+            background-image:
+                url("{% static 'images/community-cleanup.webp' %}");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .visual-content {
+            padding: 32px;
+            background: #e8efe7;
+        }
+
+        .visual-content h2 {
+            color: var(--dark-green);
+            font-size: 25px;
+            font-weight: 600;
+            letter-spacing: -0.7px;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .visual-content p {
+            color: #536659;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* Django Validation Errors */
+
+        .errorlist {
+            list-style: none;
+            padding: 0;
+            margin: 8px 0;
+            color: #b42318;
+            font-size: 13px;
+        }
+
+        .login-errors .errorlist {
+            padding: 13px 15px;
+            background: #fff2f0;
+            border: 1px solid #edceca;
+            border-radius: 6px;
+            margin-bottom: 22px;
+        }
+
+        /* Footer */
+
+        .login-footer {
+            padding: 20px 0;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+
+        /* Responsive Design */
+
+        @media (max-width: 991px) {
+
+            .login-section {
+                padding: 45px 30px;
+            }
+
+            .visual-content {
+                padding: 25px;
+            }
+
+            .visual-content h2 {
+                font-size: 21px;
+            }
+
+        }
+
+        @media (max-width: 767px) {
+
+            .login-main {
+                padding: 35px 20px;
+            }
+
+            .login-shell {
+                grid-template-columns: 1fr;
+                max-width: 460px;
+            }
+
+            .login-visual {
+                display: none;
+            }
+
+            .login-section {
+                padding: 40px 28px;
+            }
+
+            .login-heading h1 {
+                font-size: 27px;
+            }
+
+            .brand {
+                font-size: 22px;
+            }
+
+            .website-link {
+                font-size: 12px;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 7px;
+            }
+
+        }
+
+    </style>
+
 </head>
 
-<body class="login-body">
+<body>
 
-    <div class="login-container">
+    <!-- Navigation -->
 
-        <div class="login-banner">
+    <header class="login-navbar">
 
-            <span class="brand">CleanCity.</span>
+        <div class="container d-flex
+                    justify-content-between
+                    align-items-center gap-3">
 
-            <div>
-                <h1>A cleaner city starts with us.</h1>
+            <a href="{% url 'home' %}"
+               class="brand">
 
-                <p>
-                    Manage waste reports and build
-                    a cleaner community.
-                </p>
-            </div>
+                CleanCity
 
-            <span>CleanCity Administration</span>
+            </a>
+
+            <a href="{% url 'home' %}"
+               class="website-link">
+
+                <i class="bi bi-arrow-up-right"></i>
+
+                View public website
+
+            </a>
 
         </div>
 
-        <div class="login-content">
+    </header>
 
-            <div class="login-form">
 
-                <span class="eyebrow">ADMIN PORTAL</span>
+    <!-- Main Content -->
 
-                <h1>Welcome back</h1>
+    <main class="login-main">
 
-                <p>Sign in to your administrator account.</p>
+        <div class="login-shell">
+
+            <!-- Login Form -->
+
+            <section class="login-section">
+
+                <div class="login-heading">
+
+                    <h1>Administrator login</h1>
+
+                    <p>
+                        Sign in to manage waste reports
+                        and community activities.
+                    </p>
+
+                </div>
 
                 <form method="POST">
 
                     {% csrf_token %}
 
-                    {{ form.non_field_errors }}
+                    {% if form.non_field_errors %}
+
+                        <div class="login-errors"
+                             role="alert">
+
+                            {{ form.non_field_errors }}
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- Username -->
 
                     <div class="form-group">
 
-                        <label for="id_username">
+                        <label for="{{ form.username.id_for_label }}">
+
                             Username
+
                         </label>
 
                         {{ form.username }}
+
                         {{ form.username.errors }}
 
                     </div>
 
+
+                    <!-- Password -->
+
                     <div class="form-group">
 
-                        <label for="id_password">
+                        <label for="{{ form.password.id_for_label }}">
+
                             Password
+
                         </label>
 
-                        {{ form.password }}
+                        <div class="password-wrapper">
+
+                            {{ form.password }}
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    id="passwordToggle"
+                                    aria-label="Show password"
+                                    aria-pressed="false">
+
+                                <i class="bi bi-eye"
+                                   id="passwordIcon"></i>
+
+                            </button>
+
+                        </div>
+
                         {{ form.password.errors }}
 
                     </div>
 
-                    <button type="submit" class="primary-btn">
+
+                    <!-- Submit Button -->
+
+                    <button type="submit"
+                            class="signin-button">
+
                         Sign in
+
+                        <i class="bi bi-arrow-right"></i>
+
                     </button>
 
                 </form>
 
-                <a href="{% url 'home' %}" class="back-link">
-                    &larr; Back to CleanCity
-                </a>
+
+                <!-- Administrator Access Information -->
+
+                <div class="access-information">
+
+                    <i class="bi bi-shield-lock"></i>
+
+                    <span>
+
+                        This portal is restricted to
+                        authorized CleanCity administrators.
+
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <!-- Right Section -->
+
+            <section class="login-visual">
+
+                <div class="visual-image"
+                     role="img"
+                     aria-label="Community volunteers participating in waste cleanup">
+
+                </div>
+
+                <div class="visual-content">
+
+                    <h2>CleanCity Administration</h2>
+
+                    <p>
+
+                        Review citizen reports, monitor cleanup
+                        progress and coordinate community events
+                        from one place.
+
+                    </p>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer class="login-footer">
+
+        <div class="container">
+
+            <div class="footer-content">
+
+                <span>
+                    &copy; {% now "Y" %} CleanCity
+                </span>
+
+                <span>
+                    Waste Management System
+                </span>
 
             </div>
 
         </div>
 
-    </div>
+    </footer>
+
+
+    <!-- Password Visibility -->
+
+    <script>
+
+        const passwordInput = document.getElementById(
+            "{{ form.password.id_for_label|escapejs }}"
+        );
+
+        const passwordToggle =
+            document.getElementById("passwordToggle");
+
+        const passwordIcon =
+            document.getElementById("passwordIcon");
+
+
+        if (passwordInput && passwordToggle && passwordIcon) {
+
+            passwordToggle.addEventListener("click", function () {
+
+                const isHidden =
+                    passwordInput.type === "password";
+
+                passwordInput.type =
+                    isHidden ? "text" : "password";
+
+                passwordIcon.className =
+                    isHidden ? "bi bi-eye-slash" : "bi bi-eye";
+
+                passwordToggle.setAttribute(
+                    "aria-label",
+                    isHidden ? "Hide password" : "Show password"
+                );
+
+                passwordToggle.setAttribute(
+                    "aria-pressed",
+                    String(isHidden)
+                );
+
+            });
+
+        }
+
+    </script>
 
 </body>
 

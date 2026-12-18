@@ -1,25 +1,31 @@
-
-<div class="modal fade community-event-modal"
+<div class="modal fade"
      id="eventModal{{ event.id }}"
      tabindex="-1"
      aria-labelledby="eventModalLabel{{ event.id }}"
      aria-hidden="true">
 
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
 
-        <div class="modal-content">
+    <div class="modal-dialog modal-lg
+                modal-dialog-centered
+                modal-dialog-scrollable">
+
+
+        <div class="modal-content rounded-3">
+
 
             <!-- Modal Header -->
 
+
             <div class="modal-header">
 
-                <div class="modal-heading-label">
 
-                    <i class="bi bi-calendar2-event"></i>
+                <h2 class="modal-title h4 text-break"
+                    id="eventModalLabel{{ event.id }}">
 
-                    COMMUNITY EVENT
+                    {{ event.title }}
 
-                </div>
+                </h2>
+
 
                 <button type="button"
                         class="btn-close"
@@ -28,204 +34,159 @@
 
                 </button>
 
+
             </div>
 
 
             <!-- Modal Body -->
 
-            <div class="modal-body">
 
-                <div class="event-modal-cover">
-
-                    {% if event.photo %}
-
-                        <img src="{{ event.photo.url }}"
-                             class="event-modal-image"
-                             alt="{{ event.title }}"
-                             loading="lazy">
-
-                    {% endif %}
-
-                    <span class="community-event-status {{ event.status }}">
-
-                        <span class="event-status-dot"></span>
-
-                        {{ event.status_label }}
-
-                    </span>
-
-                </div>
-
-                <div class="event-modal-information">
-
-                    <h2 id="eventModalLabel{{ event.id }}">
-
-                        {{ event.title }}
-
-                    </h2>
-
-                    <p class="event-modal-intro">
-
-                        Be part of the CleanCity community.
-
-                    </p>
+            <div class="modal-body p-3 p-lg-4">
 
 
-                    <!-- Event Meta Information -->
+                {% if event.photo %}
 
-                    <div class="event-modal-meta">
 
-                        <div class="event-modal-meta-item">
+                    <img class="modal-event-image rounded-2 mb-4"
+                         src="{{ event.photo.url }}"
+                         alt="{{ event.title }}"
+                         loading="lazy">
 
-                            <div class="event-meta-icon">
 
-                                <i class="bi bi-calendar4"></i>
+                {% endif %}
 
-                            </div>
 
-                            <div>
+                <!-- Event Information -->
 
-                                <span>EVENT DATE</span>
 
-                                <strong>
+                <dl class="row g-3 small border-bottom pb-3">
 
-                                    {{ event.event_date|date:"F d, Y" }}
 
-                                </strong>
+                    <div class="col-sm-4">
 
-                            </div>
 
-                        </div>
+                        <dt class="text-secondary fw-normal">
 
-                        <div class="event-modal-meta-item">
+                            Event date
 
-                            <div class="event-meta-icon">
+                        </dt>
 
-                                <i class="bi bi-geo-alt"></i>
 
-                            </div>
+                        <dd class="fw-semibold">
 
-                            <div>
+                            {{ event.event_date|date:"d F Y" }}
 
-                                <span>LOCATION</span>
+                        </dd>
 
-                                <strong>
-
-                                    {{ event.place_name }}
-
-                                </strong>
-
-                            </div>
-
-                        </div>
 
                     </div>
 
 
-                    <!-- Full Description -->
+                    <div class="col-sm-4">
 
-                    <div class="event-modal-description">
 
-                        <span class="section-eyebrow">
+                        <dt class="text-secondary fw-normal">
 
-                            EVENT INFORMATION
+                            Location
 
-                        </span>
+                        </dt>
 
-                        <h4>About this event</h4>
 
-                        <div class="event-full-description">
+                        <dd class="fw-semibold text-break">
 
-                            {{ event.description|linebreaksbr }}
+                            {{ event.place_name }}
 
-                        </div>
+                        </dd>
+
 
                     </div>
 
 
-                    <!-- Participation Information -->
+                    <div class="col-sm-4">
 
-                    {% if event.can_join %}
 
-                        <div class="event-participation-info">
+                        <dt class="text-secondary fw-normal">
 
-                            <i class="bi bi-info-circle"></i>
+                            Status
 
-                            <p>
+                        </dt>
 
-                                Interested in participating?
-                                Select Join event to access the
-                                registration form.
 
-                            </p>
+                        <dd class="fw-semibold">
 
-                        </div>
+                            {{ event.status_label }}
 
-                    {% else %}
+                        </dd>
 
-                        <div class="event-participation-info completed-info">
 
-                            <i class="bi bi-check-circle"></i>
+                    </div>
 
-                            <p>
 
-                                This event has been completed.
-                                Registration is no longer available.
+                </dl>
 
-                            </p>
 
-                        </div>
+                <!-- Full Event Description -->
 
-                    {% endif %}
+
+                <div class="text-break">
+
+                    {{ event.description|linebreaks }}
 
                 </div>
+
 
             </div>
 
 
             <!-- Modal Footer -->
 
+
             <div class="modal-footer">
 
+
                 <button type="button"
-                        class="event-modal-close"
+                        class="btn btn-outline-secondary"
                         data-bs-dismiss="modal">
 
                     Close
 
                 </button>
 
+
                 {% if event.can_join %}
 
-                    <a href="{{ event.google_form_link }}"
+
+                    <a href="{% url 'community_event_join' event.id %}"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="event-modal-join">
+                       class="btn btn-success">
 
                         Join event
 
-                        <i class="bi bi-arrow-up-right"></i>
-
                     </a>
+
 
                 {% else %}
 
-                    <button type="button"
-                            class="community-completed-btn"
+
+                    <button class="btn btn-outline-secondary"
                             disabled>
 
-                        <i class="bi bi-check2-circle"></i>
-
-                        Event completed
+                        Registration closed
 
                     </button>
 
+
                 {% endif %}
+
 
             </div>
 
+
         </div>
 
+
     </div>
+
 
 </div>

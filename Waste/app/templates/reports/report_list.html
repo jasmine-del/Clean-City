@@ -1,37 +1,185 @@
 {% extends "base.html" %}
+
 {% block title %}My Reports{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">My reports</h3>
-    <a href="{% url 'report_create' %}" class="btn btn-green px-3">New report</a>
+
+<style>
+
+    .report-thumbnail {
+        height: 180px;
+        width: 100%;
+        object-fit: cover;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .no-image {
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 8px;
+        background: #edf3ed;
+        color: #738073;
+        border-radius: 16px 16px 0 0;
+    }
+
+</style>
+
+
+<div class="d-flex justify-content-between
+            align-items-center mb-3">
+
+    <h3 class="mb-0">
+
+        My reports
+
+    </h3>
+
+    <a href="{% url 'report_create' %}"
+       class="btn btn-green px-3">
+
+        New report
+
+    </a>
+
 </div>
 
+
 {% if reports %}
+
     <div class="row g-3">
+
         {% for report in reports %}
+
             <div class="col-md-6 col-lg-4">
-                <a href="{% url 'report_detail' report.pk %}" class="text-decoration-none text-dark">
+
+                <a href="{% url 'report_detail' report.pk %}"
+                   class="text-decoration-none text-dark">
+
                     <div class="card auth-card h-100">
-                        <img src="{{ report.photo.url }}" class="card-img-top" style="height: 180px; object-fit: cover; border-radius: 16px 16px 0 0;" alt="Reported waste">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <strong>{{ report.category.name }}</strong>
-                                {% include "reports/_status_badge.html" %}
+
+                        {% if report.photo %}
+
+                            <img src="{{ report.photo.url }}"
+                                 class="report-thumbnail"
+                                 alt="Reported waste">
+
+                        {% else %}
+
+                            <div class="no-image">
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     width="36"
+                                     height="36"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.5"
+                                     viewBox="0 0 24 24">
+
+                                    <rect x="3"
+                                          y="3"
+                                          width="18"
+                                          height="18"
+                                          rx="3"/>
+
+                                    <circle cx="8" cy="8" r="2"/>
+
+                                    <path d="m21 15-5-5L5 21"/>
+
+                                </svg>
+
+                                <span class="small">
+
+                                    No photo attached
+
+                                </span>
+
                             </div>
-                            <p class="text-muted small mb-2">{{ report.description|truncatechars:80 }}</p>
-                            <div class="text-muted small">{{ report.created_at|date:"d M Y, H:i" }}</div>
+
+                        {% endif %}
+
+                        <div class="card-body">
+
+                            <div class="d-flex
+                                        justify-content-between
+                                        align-items-center mb-2">
+
+                                <strong>
+
+                                    {{ report.category.name }}
+
+                                </strong>
+
+                                {% include "reports/_status_badge.html" %}
+
+                            </div>
+
+                            <p class="text-muted small mb-2">
+
+                                {{ report.description|truncatechars:80 }}
+
+                            </p>
+
+                            {% if report.audio %}
+
+                                <p class="text-success small mb-2">
+
+                                    Voice recording attached
+
+                                </p>
+
+                            {% endif %}
+
+                            <div class="text-muted small">
+
+                                {{ report.created_at|date:"d M Y, H:i" }}
+
+                            </div>
+
                         </div>
+
                     </div>
+
                 </a>
+
             </div>
+
         {% endfor %}
+
     </div>
+
 {% else %}
+
     <div class="card auth-card p-5 text-center">
-        <h5>You haven't reported anything yet</h5>
-        <p class="text-muted">Spotted waste in your area? Report it and track its progress here.</p>
-        <div><a href="{% url 'report_create' %}" class="btn btn-green px-4">Report waste</a></div>
+
+        <h5>
+
+            You haven't reported anything yet
+
+        </h5>
+
+        <p class="text-muted">
+
+            Spotted waste in your area?
+            Report it and track its progress here.
+
+        </p>
+
+        <div>
+
+            <a href="{% url 'report_create' %}"
+               class="btn btn-green px-4">
+
+                Report waste
+
+            </a>
+
+        </div>
+
     </div>
+
 {% endif %}
+
 {% endblock %}

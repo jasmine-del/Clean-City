@@ -1,216 +1,536 @@
 {% extends "base.html" %}
+
+{% load static %}
+
 {% block title %}Report Waste{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+
 <style>
-    #map { height: 340px; border-radius: 12px; border: 1px solid #ced4da; }
-    .leaflet-control-attribution { font-size: 10px; opacity: 0.8; }
+
+    #map {
+        height: 340px;
+        border-radius: 12px;
+        border: 1px solid #ced4da;
+    }
+
+    .leaflet-control-attribution {
+        font-size: 10px;
+    }
+
+    .attachment-section {
+        padding: 16px;
+        border: 1px solid #e2e8e2;
+        border-radius: 12px;
+        background: #fafcfa;
+    }
+
 </style>
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card auth-card p-4 mb-4">
-            <h3 class="text-center mb-1">Report waste</h3>
-            <p class="text-center text-muted mb-4">Add a photo, pin the location and describe the problem</p>
 
-            <form method="post" enctype="multipart/form-data">
+<div class="row justify-content-center">
+
+    <div class="col-md-8">
+
+        <div class="card auth-card p-4 mb-4">
+
+            <h3 class="text-center mb-1">
+
+                Report waste
+
+            </h3>
+
+            <p class="text-center text-muted mb-4">
+
+                Describe the waste and select its location.
+                Photo and audio attachments are optional.
+
+            </p>
+
+            <form method="POST"
+                  enctype="multipart/form-data">
+
                 {% csrf_token %}
+
                 {% if form.non_field_errors %}
-                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+
+                    <div class="alert alert-danger">
+
+                        {{ form.non_field_errors }}
+
+                    </div>
+
                 {% endif %}
 
+
+                <!-- Category -->
+
                 <div class="mb-3">
-                    <label class="form-label">Waste category</label>
+
+                    <label class="form-label"
+                           for="id_category">
+
+                        Waste category
+
+                    </label>
+
                     {{ form.category }}
+
                     {% for error in form.category.errors %}
-                        <div class="text-danger small">{{ error }}</div>
+
+                        <div class="text-danger small">
+
+                            {{ error }}
+
+                        </div>
+
                     {% endfor %}
+
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Photo of the waste</label>
 
-                    <!-- Hidden native file input -->
-                    <div id="photoInputWrap">
-                        {{ form.photo }}
-                        {% for error in form.photo.errors %}
-                            <div class="text-danger small">{{ error }}</div>
-                        {% endfor %}
-                    </div>
+                <!-- Photo -->
 
-                    <!-- Preview with clear button -->
-                    <div id="photoPreviewWrap" class="d-none mt-2 position-relative d-inline-block">
+                <div class="mb-3 attachment-section">
+
+                    <label class="form-label fw-semibold"
+                           for="id_photo">
+
+                        Waste photo (optional)
+
+                    </label>
+
+                    {{ form.photo }}
+
+                    {% for error in form.photo.errors %}
+
+                        <div class="text-danger small">
+
+                            {{ error }}
+
+                        </div>
+
+                    {% endfor %}
+
+                    <div id="photoPreviewWrap"
+                         class="d-none mt-3 position-relative">
+
                         <img id="photoPreview"
                              class="img-fluid rounded"
-                             style="max-height: 220px; display: block;"
+                             style="max-height: 220px;"
                              alt="Photo preview">
+
                         <button type="button"
                                 id="photoClearBtn"
-                                title="Remove photo"
-                                style="
-                                    position: absolute;
-                                    top: 6px;
-                                    right: 6px;
-                                    width: 28px;
-                                    height: 28px;
-                                    border-radius: 50%;
-                                    background: rgba(0,0,0,0.55);
-                                    border: none;
-                                    color: #fff;
-                                    font-size: 1rem;
-                                    line-height: 1;
-                                    cursor: pointer;
-                                    display: flex;
-                                    align-items: center;
-                                    justify-content: center;
-                                ">
-                            &times;
+                                class="btn btn-outline-danger btn-sm mt-2">
+
+                            Remove photo
+
                         </button>
+
                     </div>
+
                 </div>
 
+
+                <!-- Description -->
+
                 <div class="mb-3">
-                    <label class="form-label">Description</label>
+
+                    <label class="form-label"
+                           for="id_description">
+
+                        Description
+
+                    </label>
+
                     {{ form.description }}
+
                     {% for error in form.description.errors %}
-                        <div class="text-danger small">{{ error }}</div>
+
+                        <div class="text-danger small">
+
+                            {{ error }}
+
+                        </div>
+
                     {% endfor %}
+
                 </div>
+
+
+                <!-- Audio recording -->
+
+                <div class="mb-3 attachment-section">
+
+                    <label class="form-label fw-semibold"
+                           for="id_audio">
+
+                        Voice recording (optional)
+
+                    </label>
+
+                    <p class="small text-muted">
+
+                        Record up to 60 seconds or upload an audio file.
+                        Maximum file size is 10 MB.
+
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+
+                        <button type="button"
+                                id="audioStart"
+                                class="btn btn-outline-success btn-sm">
+
+                            Start recording
+
+                        </button>
+
+                        <button type="button"
+                                id="audioStop"
+                                class="btn btn-outline-danger btn-sm"
+                                disabled>
+
+                            Stop recording
+
+                        </button>
+
+                        <button type="button"
+                                id="audioRemove"
+                                class="btn btn-outline-secondary btn-sm"
+                                disabled>
+
+                            Remove audio
+
+                        </button>
+
+                    </div>
+
+                    <p id="audioStatus"
+                       class="small mb-2"
+                       role="status">
+
+                    </p>
+
+                    <audio id="audioPreview"
+                           controls
+                           class="w-100 mb-2"
+                           hidden>
+
+                    </audio>
+
+                    {{ form.audio }}
+
+                    {% for error in form.audio.errors %}
+
+                        <div class="text-danger small">
+
+                            {{ error }}
+
+                        </div>
+
+                    {% endfor %}
+
+                    {% if form.errors %}
+
+                        <small class="text-muted">
+                            Please reattach any previously selected audio.
+                        </small>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Location -->
 
                 <div class="mb-3">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <label class="form-label mb-0">Location</label>
-                        <button type="button" id="locateBtn" class="btn btn-sm btn-outline-secondary">Use my current location</button>
+
+                    <div class="d-flex justify-content-between
+                                align-items-center mb-2">
+
+                        <label class="form-label mb-0">
+
+                            Location
+
+                        </label>
+
+                        <button type="button"
+                                id="locateBtn"
+                                class="btn btn-sm btn-outline-secondary">
+
+                            Use my current location
+
+                        </button>
+
                     </div>
+
                     <div id="map"></div>
-                    <div class="form-text">Click on the map to place a pin where the waste is.</div>
+
+                    <div class="form-text">
+
+                        Click on the map to select the waste location.
+
+                    </div>
+
                     {{ form.latitude }}
+
                     {{ form.longitude }}
+
                     {% for error in form.latitude.errors %}
-                        <div class="text-danger small">{{ error }}</div>
+
+                        <div class="text-danger small">
+
+                            {{ error }}
+
+                        </div>
+
                     {% endfor %}
+
+                    {% for error in form.longitude.errors %}
+
+                        <div class="text-danger small">
+
+                            {{ error }}
+
+                        </div>
+
+                    {% endfor %}
+
                 </div>
 
-                <button type="submit" class="btn btn-green w-100">Submit report</button>
+
+                <button type="submit"
+                        class="btn btn-green w-100">
+
+                    Submit report
+
+                </button>
+
             </form>
+
         </div>
+
     </div>
+
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
-<script>
-    var latInput = document.getElementById("id_latitude");
-    var lngInput = document.getElementById("id_longitude");
 
-    // Default map centre (change these numbers to your own city)
-    var map = L.map("map").setView([27.7172, 85.3240], 13);
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+
+<script>
+
+    const latInput = document.getElementById("id_latitude");
+
+    const lngInput = document.getElementById("id_longitude");
+
+    const map = L.map("map").setView(
+
+        [27.7172, 85.3240],
+
+        13
+
+    );
+
     map.attributionControl.setPrefix(false);
 
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        referrerPolicy: "strict-origin-when-cross-origin",
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+    L.tileLayer(
 
-    var marker = null;
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+
+        {
+
+            maxZoom: 19,
+
+            referrerPolicy: "strict-origin-when-cross-origin",
+
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+
+        }
+
+    ).addTo(map);
+
+
+    let marker = null;
+
 
     function setPin(lat, lng) {
+
         if (marker) {
+
             marker.setLatLng([lat, lng]);
+
         } else {
+
             marker = L.marker([lat, lng]).addTo(map);
+
         }
+
         latInput.value = lat.toFixed(6);
+
         lngInput.value = lng.toFixed(6);
+
     }
 
-    map.on("click", function (e) {
-        setPin(e.latlng.lat, e.latlng.lng);
+
+    map.on("click", function (event) {
+
+        setPin(
+
+            event.latlng.lat,
+
+            event.latlng.lng
+
+        );
+
     });
 
-    // Restore the pin if the form comes back with errors
+
+    // Restore location when form validation fails
     if (latInput.value && lngInput.value) {
-        var savedLat = parseFloat(latInput.value);
-        var savedLng = parseFloat(lngInput.value);
-        setPin(savedLat, savedLng);
-        map.setView([savedLat, savedLng], 16);
+
+        const lat = parseFloat(latInput.value);
+
+        const lng = parseFloat(lngInput.value);
+
+        if (Number.isFinite(lat) && Number.isFinite(lng)) {
+
+            setPin(lat, lng);
+
+            map.setView([lat, lng], 16);
+
+        }
+
     }
 
-    var locateBtn = document.getElementById("locateBtn");
+
+    // Current location
+    const locateBtn = document.getElementById("locateBtn");
+
 
     locateBtn.addEventListener("click", function () {
+
         if (!navigator.geolocation) {
-            showLocateError("Your browser does not support geolocation.");
+
+            alert("Your browser does not support geolocation.");
+
             return;
+
         }
 
         locateBtn.disabled = true;
-        locateBtn.textContent = "Locating…";
+
+        locateBtn.textContent = "Locating...";
+
 
         navigator.geolocation.getCurrentPosition(
-            function (pos) {
+
+            function (position) {
+
+                const lat = position.coords.latitude;
+
+                const lng = position.coords.longitude;
+
+                setPin(lat, lng);
+
+                map.setView([lat, lng], 17);
+
                 locateBtn.disabled = false;
+
                 locateBtn.textContent = "Use my current location";
-                setPin(pos.coords.latitude, pos.coords.longitude);
-                map.setView([pos.coords.latitude, pos.coords.longitude], 17);
+
             },
-            function (err) {
+
+            function () {
+
                 locateBtn.disabled = false;
+
                 locateBtn.textContent = "Use my current location";
-                var msg;
-                switch (err.code) {
-                    case err.PERMISSION_DENIED:
-                        msg = "Location access was denied. Please allow location permission in your browser settings and try again.";
-                        break;
-                    case err.POSITION_UNAVAILABLE:
-                        msg = "Your location could not be determined. Please click on the map instead.";
-                        break;
-                    case err.TIMEOUT:
-                        msg = "Location request timed out. Please try again or click on the map.";
-                        break;
-                    default:
-                        msg = "Could not get your location. Please click on the map instead.";
-                }
-                showLocateError(msg);
+
+                alert(
+                    "Unable to access your location. Please select it manually on the map."
+                );
+
             },
-            { timeout: 10000, maximumAge: 0, enableHighAccuracy: true }
+
+            {
+                timeout: 10000,
+                maximumAge: 0,
+                enableHighAccuracy: true
+            }
+
         );
+
     });
 
-    function showLocateError(msg) {
-        var existing = document.getElementById("locateError");
-        if (existing) existing.remove();
-        var div = document.createElement("div");
-        div.id = "locateError";
-        div.className = "text-danger small mt-1";
-        div.textContent = msg;
-        locateBtn.parentNode.insertAdjacentElement("afterend", div);
-        setTimeout(function () { if (div.parentNode) div.remove(); }, 6000);
-    }
 
-    // Photo preview + clear
-    var photoInput   = document.getElementById("id_photo");
-    var previewWrap  = document.getElementById("photoPreviewWrap");
-    var previewImg   = document.getElementById("photoPreview");
-    var clearBtn     = document.getElementById("photoClearBtn");
+    // Photo preview
+    const photoInput = document.getElementById("id_photo");
+
+    const previewWrap = document.getElementById("photoPreviewWrap");
+
+    const previewImg = document.getElementById("photoPreview");
+
+    const clearBtn = document.getElementById("photoClearBtn");
+
+    let photoURL = null;
+
 
     photoInput.addEventListener("change", function () {
-        var file = this.files[0];
-        if (file) {
-            previewImg.src = URL.createObjectURL(file);
-            previewWrap.classList.remove("d-none");
-        } else {
-            previewWrap.classList.add("d-none");
-            previewImg.src = "";
+
+        if (photoURL) {
+
+            URL.revokeObjectURL(photoURL);
+
+            photoURL = null;
+
         }
+
+        const file = this.files[0];
+
+        if (file) {
+
+            photoURL = URL.createObjectURL(file);
+
+            previewImg.src = photoURL;
+
+            previewWrap.classList.remove("d-none");
+
+        } else {
+
+            previewWrap.classList.add("d-none");
+
+            previewImg.removeAttribute("src");
+
+        }
+
     });
 
+
     clearBtn.addEventListener("click", function () {
-        // Reset the file input
+
         photoInput.value = "";
-        previewImg.src = "";
+
+        previewImg.removeAttribute("src");
+
         previewWrap.classList.add("d-none");
+
+        if (photoURL) {
+
+            URL.revokeObjectURL(photoURL);
+
+            photoURL = null;
+
+        }
+
     });
+
 </script>
+
+<script src="{% static 'js/report_audio.js' %}"></script>
+
 {% endblock %}

@@ -1,240 +1,401 @@
 {% extends "base.html" %}
-{% block title %}Home{% endblock %}
 
-{% block content %}
+{% load static %}
+
+{% block title %}CleanCity | Home{% endblock %}
+
+
+{% block extra_css %}
+
 <style>
-    .hero { background: linear-gradient(135deg, #2e7d32, #66bb6a); border-radius: 24px; color: #fff; padding: 56px 40px; position: relative; overflow: hidden; }
-    .hero::before { content: ""; position: absolute; right: -80px; top: -80px; width: 320px; height: 320px; background: rgba(255,255,255,0.08); border-radius: 50%; }
-    .hero::after { content: ""; position: absolute; left: -60px; bottom: -100px; width: 260px; height: 260px; background: rgba(255,255,255,0.06); border-radius: 50%; }
-    .hero > * { position: relative; z-index: 1; }
-    .hero h1 { font-weight: 800; font-size: 2.6rem; line-height: 1.15; }
-    .hero .lead { opacity: 0.92; }
-    .btn-hero { background: #fff; color: #2e7d32; font-weight: 600; border-radius: 10px; padding: 12px 26px; border: none; }
-    .btn-hero:hover { background: #e8f5e9; color: #1b5e20; }
-    .btn-hero-outline { border: 2px solid #fff; color: #fff; font-weight: 600; border-radius: 10px; padding: 10px 26px; background: transparent; }
-    .btn-hero-outline:hover { background: rgba(255,255,255,0.15); color: #fff; }
 
-    .mock-card { background: #fff; color: #212529; border-radius: 18px; padding: 20px; box-shadow: 0 16px 40px rgba(0,0,0,0.2); }
-    .mock-photo { height: 90px; border-radius: 10px; display: flex; align-items: flex-end; padding: 6px 10px; font-size: 0.75rem; font-weight: 600; color: #fff; }
-    .mock-before { background: linear-gradient(135deg, #8d6e63, #5d4037); }
-    .mock-after { background: linear-gradient(135deg, #81c784, #388e3c); }
+    body {
+        background: #ffffff;
+    }
 
-    .section-title { font-weight: 700; }
-    .section-sub { color: #6c757d; }
+    .home-page {
+        max-width: 1120px;
+        margin: 0 auto;
+    }
 
-    .feature-pill { background: #fff; border-radius: 14px; padding: 18px; height: 100%; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
-    .feature-pill .icon { width: 42px; height: 42px; border-radius: 12px; background: #e8f5e9; color: #2e7d32; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .home-title {
+        font-size: clamp(32px, 4vw, 47px);
+        letter-spacing: -1.5px;
+        line-height: 1.17;
+        color: #263e2e;
+    }
 
-    .step-card { background: #fff; border-radius: 16px; padding: 24px; height: 100%; box-shadow: 0 6px 20px rgba(0,0,0,0.07); transition: transform 0.2s; }
-    .step-card:hover { transform: translateY(-4px); }
-    .step-number { width: 40px; height: 40px; border-radius: 50%; background: #2e7d32; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .hero-photo {
+        width: 100%;
+        height: auto;
+        border-radius: 6px;
+    }
 
-    .waste-card { background: #fff; border-radius: 14px; padding: 20px; height: 100%; border-left: 5px solid #2e7d32; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
-    .waste-card h6 { font-weight: 700; margin-bottom: 4px; }
+    .process-icon {
+        font-size: 28px;
+        color: #346b47;
+    }
 
-    .tips-box { background: #fff; border-radius: 20px; padding: 32px; box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
-    .tip-item { display: flex; gap: 12px; margin-bottom: 14px; }
-    .tip-check { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: #2e7d32; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+    .home-event-photo {
+        width: 135px;
+        height: 105px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
 
-    .cta-banner { background: #1b5e20; color: #fff; border-radius: 24px; padding: 44px 32px; text-align: center; }
+    .home-event-content {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
 
-    .site-footer { border-top: 1px solid #c8e6c9; margin-top: 56px; padding: 24px 0 32px; color: #6c757d; }
-    .site-footer a { color: #2e7d32; text-decoration: none; }
-    .site-footer a:hover { text-decoration: underline; }
+    @media (max-width: 575px) {
+
+        .home-event-photo {
+            width: 105px;
+            height: 90px;
+        }
+
+        .home-title {
+            font-size: 34px;
+        }
+
+    }
+
 </style>
 
-<!-- Hero -->
-<section class="hero mb-5">
-    <div class="row align-items-center g-4">
-        <div class="col-lg-7">
-            <div class="mb-2 fw-semibold" style="opacity: 0.9;">Welcome back, {{ user.full_name|default:user.username }}</div>
-            <h1 class="mb-3">Keep your neighbourhood clean, one report at a time.</h1>
-            <p class="lead mb-4">Spot waste, take a photo and pin the location. Your report goes straight to the authority, and you can follow it until the area is cleaned.</p>
+{% endblock %}
+
+
+{% block content %}
+
+<main class="home-page">
+
+
+    <!-- Hero Section -->
+
+    <section class="row align-items-center g-4 g-lg-5 py-4 pb-lg-5">
+
+
+        <div class="col-lg-6">
+
+
+            <h1 class="home-title fw-semibold mb-3">
+
+                Working together for a cleaner community.
+
+            </h1>
+
+
+            <p class="text-secondary fs-5 mb-4">
+
+                Report waste, track cleanup progress and participate
+                in environmental activities in your neighbourhood.
+
+            </p>
+
+
             <div class="d-flex flex-wrap gap-2">
-                <a href="{% url 'report_create' %}" class="btn btn-hero">Report waste</a>
-                <a href="{% url 'report_list' %}" class="btn btn-hero-outline">View my reports</a>
+
+
+                <a href="{% url 'report_create' %}"
+                   class="btn btn-success px-4 py-2">
+
+                    Report waste
+
+                </a>
+
+
+                <a href="{% url 'community_events' %}"
+                   class="btn btn-outline-success px-4 py-2">
+
+                    Explore events
+
+                </a>
+
+
             </div>
+
+
+            {% if user.is_authenticated %}
+
+
+                <a href="{% url 'report_list' %}"
+                   class="d-inline-block mt-3 small">
+
+                    Track my reports →
+
+                </a>
+
+
+            {% else %}
+
+
+                <p class="small text-secondary mt-3 mb-0">
+
+                    <a href="{% url 'login' %}">
+
+                        Sign in
+
+                    </a>
+
+                    to submit and track your reports.
+
+                </p>
+
+
+            {% endif %}
+
+
         </div>
 
-        <div class="col-lg-5">
-            <div class="mock-card">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <strong>Example report</strong>
-                    <span class="badge bg-success">Resolved</span>
+
+        <!-- Homepage Image -->
+
+        <div class="col-lg-6">
+
+
+            <img src="{% static 'images/community-cleanup.webp' %}"
+                 class="img-fluid hero-photo"
+                 width="987"
+                 height="570"
+                 alt="Community volunteers participating in a waste cleanup programme">
+
+
+        </div>
+
+
+    </section>
+
+
+    <!-- How CleanCity Works -->
+
+    <section class="border-top py-4 py-lg-5">
+
+
+        <h2 class="h4 fw-semibold mb-4">
+
+            How CleanCity works
+
+        </h2>
+
+
+        <div class="row g-4">
+
+
+            <div class="col-md-4">
+
+
+                <i class="bi bi-clipboard-plus process-icon"></i>
+
+
+                <h3 class="h5 mt-3">
+
+                    Submit a report
+
+                </h3>
+
+
+                <p class="text-secondary mb-0">
+
+                    Describe the waste and select its location.
+                    Attach a photo or voice recording if available.
+
+                </p>
+
+
+            </div>
+
+
+            <div class="col-md-4">
+
+
+                <i class="bi bi-clipboard-check process-icon"></i>
+
+
+                <h3 class="h5 mt-3">
+
+                    Report review
+
+                </h3>
+
+
+                <p class="text-secondary mb-0">
+
+                    The administrator reviews your report
+                    and updates its status.
+
+                </p>
+
+
+            </div>
+
+
+            <div class="col-md-4">
+
+
+                <i class="bi bi-check-circle process-icon"></i>
+
+
+                <h3 class="h5 mt-3">
+
+                    Track progress
+
+                </h3>
+
+
+                <p class="text-secondary mb-0">
+
+                    Check your reports for updates
+                    and cleanup evidence.
+
+                </p>
+
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+    <!-- Community Activities -->
+
+    <section class="border-top py-4 py-lg-5">
+
+
+        <div class="d-flex flex-wrap align-items-center
+                    justify-content-between gap-2 mb-4">
+
+
+            <h2 class="h4 fw-semibold mb-0">
+
+                Community activities
+
+            </h2>
+
+
+            <a href="{% url 'community_events' %}"
+               class="small">
+
+                View all events →
+
+            </a>
+
+
+        </div>
+
+
+        <div class="row g-4">
+
+
+            {% for event in featured_events %}
+
+
+                <div class="col-md-6">
+
+
+                    <article class="d-flex align-items-start gap-3">
+
+
+                        {% if event.photo %}
+
+
+                            <img src="{{ event.photo.url }}"
+                                 alt="{{ event.title }}"
+                                 class="rounded-1 home-event-photo"
+                                 loading="lazy">
+
+
+                        {% endif %}
+
+
+                        <div class="home-event-content">
+
+
+                            <p class="small text-secondary mb-1">
+
+                                {{ event.event_date|date:"d M Y" }}
+
+                            </p>
+
+
+                            <h3 class="h5 mb-1">
+
+                                {{ event.title }}
+
+                            </h3>
+
+
+                            <p class="small text-secondary mb-2">
+
+                                <i class="bi bi-geo-alt"></i>
+
+                                {{ event.place_name }}
+
+                            </p>
+
+
+                            <a class="small"
+                               href="{% url 'community_events' %}#event-{{ event.id }}">
+
+                                Event details →
+
+                            </a>
+
+
+                        </div>
+
+
+                    </article>
+
+
                 </div>
-                <div class="row g-2 mb-3">
-                    <div class="col-6"><div class="mock-photo mock-before">Before</div></div>
-                    <div class="col-6"><div class="mock-photo mock-after">After</div></div>
-                </div>
-                <div class="small text-muted">Plastic waste near the main road. Cleaned up and verified with a photo.</div>
-            </div>
-        </div>
-    </div>
-</section>
 
-<!-- Highlights -->
-<section class="mb-5">
-    <div class="row g-3">
-        <div class="col-6 col-lg-3">
-            <div class="feature-pill">
-                <div class="icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/><path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"/></svg>
-                </div>
-                <div class="fw-semibold">Photo evidence</div>
-                <div class="small text-muted">Show exactly what needs cleaning.</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="feature-pill">
-                <div class="icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
-                </div>
-                <div class="fw-semibold">Exact location</div>
-                <div class="small text-muted">Drop a pin on the map.</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="feature-pill">
-                <div class="icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2m.995-14.901a1 1 0 1 0-1.99 0A5 5 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901"/></svg>
-                </div>
-                <div class="fw-semibold">Status updates</div>
-                <div class="small text-muted">Get notified when it is resolved.</div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="feature-pill">
-                <div class="icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425z"/><path d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14m0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16"/></svg>
-                </div>
-                <div class="fw-semibold">Proof of cleanup</div>
-                <div class="small text-muted">See before and after photos.</div>
-            </div>
-        </div>
-    </div>
-</section>
 
-<!-- How it works -->
-<section class="mb-5">
-    <div class="text-center mb-4">
-        <h2 class="section-title">How it works</h2>
-        <p class="section-sub mb-0">Four simple steps from spotting waste to seeing it cleaned.</p>
-    </div>
-    <div class="row g-3">
-        <div class="col-md-6 col-lg-3">
-            <div class="step-card">
-                <div class="step-number">1</div>
-                <h5>Snap a photo</h5>
-                <p class="text-muted mb-0">Take a clear picture of the waste so the authority can see the problem.</p>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-            <div class="step-card">
-                <div class="step-number">2</div>
-                <h5>Pin the location</h5>
-                <p class="text-muted mb-0">Click the map or use your current location, then choose a waste category.</p>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-            <div class="step-card">
-                <div class="step-number">3</div>
-                <h5>Submit and track</h5>
-                <p class="text-muted mb-0">Send the report and follow its status from your My Reports page.</p>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-            <div class="step-card">
-                <div class="step-number">4</div>
-                <h5>See the result</h5>
-                <p class="text-muted mb-0">Once it is cleaned, compare your photo with the after photo.</p>
-            </div>
-        </div>
-    </div>
-</section>
+            {% empty %}
 
-<!-- Waste types -->
-<section class="mb-5">
-    <div class="text-center mb-4">
-        <h2 class="section-title">What you can report</h2>
-        <p class="section-sub mb-0">Any waste left in a public place can be reported.</p>
-    </div>
-    <div class="row g-3">
-        <div class="col-md-6 col-lg-4">
-            <div class="waste-card">
-                <h6>Plastic and litter</h6>
-                <div class="small text-muted">Bottles, wrappers and bags dumped on roads and open spaces.</div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-4">
-            <div class="waste-card">
-                <h6>Household waste</h6>
-                <div class="small text-muted">Uncollected garbage piles near homes and street corners.</div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-4">
-            <div class="waste-card">
-                <h6>Construction debris</h6>
-                <div class="small text-muted">Bricks, sand and rubble left on pavements or roadsides.</div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-4">
-            <div class="waste-card">
-                <h6>Organic waste</h6>
-                <div class="small text-muted">Food scraps and garden waste that attract pests and smell.</div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-4">
-            <div class="waste-card">
-                <h6>Overflowing bins</h6>
-                <div class="small text-muted">Public bins that are full and need to be emptied.</div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-4">
-            <div class="waste-card">
-                <h6>Illegal dumping</h6>
-                <div class="small text-muted">Waste dumped in drains, rivers or empty plots.</div>
-            </div>
-        </div>
-    </div>
-</section>
 
-<!-- Tips -->
-<section class="mb-5">
-    <div class="tips-box">
-        <div class="row align-items-center g-4">
-            <div class="col-lg-5">
-                <h2 class="section-title">Tips for a good report</h2>
-                <p class="section-sub mb-0">Clear reports get reviewed faster and help the authority act on them.</p>
-            </div>
-            <div class="col-lg-7">
-                <div class="tip-item"><span class="tip-check">&#10003;</span><div>Take the photo in daylight and keep the waste in the centre of the frame.</div></div>
-                <div class="tip-item"><span class="tip-check">&#10003;</span><div>Drop the pin as close as possible to the waste, not just the nearest street.</div></div>
-                <div class="tip-item"><span class="tip-check">&#10003;</span><div>Choose the category that fits best, and mention anything unusual in the description.</div></div>
-                <div class="tip-item mb-0"><span class="tip-check">&#10003;</span><div>Report the same waste only once so the authority can focus on new problems.</div></div>
-            </div>
-        </div>
-    </div>
-</section>
+                <p class="text-secondary mb-0">
 
-<!-- CTA -->
-<section>
-    <div class="cta-banner">
-        <h2 class="fw-bold mb-2">See waste? Report it now.</h2>
-        <p class="mb-4" style="opacity: 0.9;">It takes less than a minute and helps keep your community clean.</p>
-        <a href="{% url 'report_create' %}" class="btn btn-hero">Report waste</a>
-    </div>
-</section>
+                    There are no upcoming community events at the moment.
 
-<!-- Footer -->
-<footer class="site-footer">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-        <div>&copy; {% now "Y" %} CleanCity. Citizen Waste Issue Reporting.</div>
-        <div class="d-flex gap-3">
-            <a href="{% url 'report_create' %}">Report waste</a>
-            <a href="{% url 'report_list' %}">My reports</a>
-            <a href="{% url 'notification_list' %}">Notifications</a>
-            <a href="{% url 'profile' %}">Profile</a>
+                </p>
+
+
+            {% endfor %}
+
+
         </div>
-    </div>
-</footer>
+
+
+    </section>
+
+
+    <!-- Footer -->
+
+    <footer class="border-top py-3 d-flex flex-wrap
+                   justify-content-between gap-2 small text-secondary">
+
+
+        <strong style="color: #263e2e;">
+
+            CleanCity
+
+        </strong>
+
+
+        <span>
+
+            Waste reporting and community participation
+
+        </span>
+
+
+    </footer>
+
+
+</main>
+
 {% endblock %}

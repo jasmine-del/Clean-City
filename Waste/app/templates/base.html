@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -14,148 +13,167 @@
 
     <title>{% block title %}CleanCity{% endblock %}</title>
 
+    <!-- Run before first paint: clear any Bootstrap modal state left from the previous page -->
+    <script>
+        (function () {
+            document.documentElement.classList.remove('modal-open');
+            if (document.body) {
+                document.body.classList.remove('modal-open');
+                document.body.style.removeProperty('overflow');
+                document.body.style.removeProperty('padding-right');
+            }
+            // body may not exist yet — also clean up once it does
+            var s = document.createElement('style');
+            s.textContent = 'body { overflow: auto !important; padding-right: 0 !important; }';
+            s.id = '__modal_reset__';
+            document.head.appendChild(s);
+        })();
+    </script>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
           rel="stylesheet">
 
     <style>
 
+        :root {
+            --primary-green: #346b47;
+            --dark-green: #263e2e;
+            --light-green: #f2f5f0;
+            --border-color: #dfe5df;
+        }
+
         body {
-            background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+            background: #f5f7f4;
             min-height: 100vh;
-        }
-
-        .navbar {
-            background: #2e7d32;
-        }
-
-        .auth-card {
-            border: none;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-        }
-
-        .btn-green {
-            background: #2e7d32;
-            color: #fff;
-            border-radius: 8px;
-            padding: 10px;
-        }
-
-        .btn-green:hover {
-            background: #1b5e20;
-            color: #fff;
-        }
-
-        .form-control {
-            border-radius: 8px;
-            padding: 10px 12px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #263e2e;
         }
 
         a {
-            color: #2e7d32;
+            color: var(--primary-green);
         }
 
         /* Navigation */
 
-        .navbar-links {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
+        .navbar-brand {
+            color: var(--dark-green);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
         }
 
-        .navbar-links > a {
+        .navbar .nav-link {
+            color: #424b44;
             font-size: 14px;
             font-weight: 500;
         }
 
-        .navbar-links > a:hover {
-            opacity: 0.85;
+        .navbar .nav-link:hover,
+        .navbar .nav-link.active {
+            color: var(--primary-green);
+        }
+
+        /* Buttons */
+
+        .btn-success {
+            --bs-btn-bg: #346b47;
+            --bs-btn-border-color: #346b47;
+            --bs-btn-hover-bg: #285639;
+            --bs-btn-hover-border-color: #285639;
+            --bs-btn-active-bg: #234c32;
+            --bs-btn-active-border-color: #234c32;
+        }
+
+        .btn-outline-success {
+            --bs-btn-color: #346b47;
+            --bs-btn-border-color: #346b47;
+            --bs-btn-hover-bg: #346b47;
+            --bs-btn-hover-border-color: #346b47;
+            --bs-btn-hover-color: #fff;
+        }
+
+        .btn-green {
+            background: var(--primary-green);
+            color: #ffffff;
+            border: 1px solid var(--primary-green);
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .btn-green:hover {
+            background: #285639;
+            color: #ffffff;
+        }
+
+        .auth-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.035);
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 6px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 3px rgba(52,107,71,0.10);
         }
 
         /* Notification Bell */
 
         .bell-link {
             position: relative;
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            color: #fff;
-        }
-
-        .bell-link:hover {
-            color: #e8f5e9;
+            color: var(--dark-green);
+            text-decoration: none;
         }
 
         .bell-badge {
             position: absolute;
-            top: -8px;
-            right: -10px;
-            background: #c62828;
-            color: #fff;
-            font-size: 0.65rem;
-            font-weight: 700;
-            min-width: 18px;
-            height: 18px;
-            border-radius: 9px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 5px;
+            top: -7px;
+            right: -9px;
+            font-size: 10px;
         }
 
-        /* Profile Dropdown */
+        /* Profile */
 
         .avatar-btn {
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            border: 2px solid #fff;
-            background: #fff;
-            color: #2e7d32;
+            border: 1px solid var(--border-color);
+            background: var(--light-green);
+            color: var(--primary-green);
             font-weight: 700;
-            font-size: 1.05rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-        }
-
-        .avatar-btn:hover,
-        .avatar-btn:focus,
-        .avatar-btn.show {
-            background: #e8f5e9;
-            color: #1b5e20;
-            border-color: #e8f5e9;
         }
 
         .avatar-btn::after {
             display: none;
         }
 
-        .profile-menu {
-            min-width: 220px;
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-            padding: 8px;
+        .avatar-btn:hover,
+        .avatar-btn:focus {
+            background: #e1ece1;
         }
 
-        .profile-menu .dropdown-item {
-            border-radius: 8px;
-            padding: 8px 12px;
-            color: #212529;
+        .profile-menu {
+            min-width: 220px;
         }
 
         .profile-menu .dropdown-item:hover {
-            background: #e8f5e9;
+            background: var(--light-green);
         }
 
         .profile-menu .logout-item {
             color: #c62828;
-        }
-
-        .profile-menu .logout-item:hover {
-            background: #fdecea;
         }
 
         /* Password Toggle */
@@ -167,36 +185,17 @@
             transform: translateY(-50%);
             background: none;
             border: none;
-            cursor: pointer;
-            font-size: 0.85rem;
+            color: var(--primary-green);
+            font-size: 13px;
             font-weight: 600;
-            color: #2e7d32;
-            padding: 0;
-        }
-
-        .password-toggle:hover {
-            color: #1b5e20;
-            text-decoration: underline;
+            cursor: pointer;
         }
 
         .password-wrap .form-control {
-            padding-right: 64px;
+            padding-right: 65px;
         }
 
-        /* Responsive Navbar */
-
-        @media (max-width: 768px) {
-
-            .navbar-links {
-                gap: 14px;
-                padding: 15px 0 5px;
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .navbar-links > a {
-                font-size: 13px;
-            }
+        @media (max-width: 991px) {
 
             .profile-menu {
                 position: static !important;
@@ -207,30 +206,30 @@
 
     </style>
 
-    <!-- Page Specific CSS -->
-
     {% block extra_css %}{% endblock %}
 
 </head>
 
 <body>
 
+
 <!-- Navbar -->
 
-<nav class="navbar navbar-expand-md navbar-dark mb-4">
+<nav class="navbar navbar-expand-lg bg-white border-bottom py-3 mb-4">
 
     <div class="container">
 
-        <!-- Brand -->
+        <!-- Text-only Logo -->
 
-        <a class="navbar-brand fw-bold"
+        <a class="navbar-brand"
            href="{% url 'home' %}">
 
             CleanCity
 
         </a>
 
-        <!-- Mobile Navbar Toggle -->
+
+        <!-- Mobile Menu -->
 
         <button class="navbar-toggler"
                 type="button"
@@ -244,64 +243,67 @@
 
         </button>
 
+
         <div class="collapse navbar-collapse"
              id="mainNavbar">
 
-            <div class="navbar-links ms-auto">
+            <div class="navbar-nav ms-auto align-items-lg-center
+                        gap-2 gap-lg-3 pt-3 pt-lg-0">
 
-                <!-- Public Navigation -->
 
-                <a class="text-white text-decoration-none"
+                <a class="nav-link
+                    {% if request.resolver_match.url_name == 'home' %}
+                        active
+                    {% endif %}"
                    href="{% url 'home' %}">
 
                     Home
 
                 </a>
 
-                <a class="text-white text-decoration-none"
+
+                <a class="nav-link
+                    {% if request.resolver_match.url_name == 'community_events' %}
+                        active
+                    {% endif %}"
                    href="{% url 'community_events' %}">
 
                     Community Events
 
                 </a>
 
+
                 {% if user.is_authenticated %}
 
-                    <!-- Authenticated Navigation -->
 
-                    <a class="text-white text-decoration-none"
+                    <a class="nav-link"
                        href="{% url 'report_create' %}">
 
                         Report Waste
 
                     </a>
 
-                    <a class="text-white text-decoration-none"
+
+                    <a class="nav-link"
                        href="{% url 'report_list' %}">
 
                         My Reports
 
                     </a>
 
-                    <!-- Citizen Notifications -->
 
-                    <a class="bell-link me-2"
+                    <!-- Notifications -->
+
+                    <a class="bell-link me-lg-2"
                        href="{% url 'notification_list' %}"
                        aria-label="Notifications">
 
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                             width="22"
-                             height="22"
-                             fill="currentColor"
-                             viewBox="0 0 16 16">
-
-                            <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2m.995-14.901a1 1 0 1 0-1.99 0A5 5 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901"/>
-
-                        </svg>
+                        <i class="bi bi-bell fs-5"></i>
 
                         {% if unread_count %}
 
-                            <span class="bell-badge">
+                            <span class="badge rounded-pill
+                                         text-bg-danger bell-badge">
 
                                 {{ unread_count }}
 
@@ -310,6 +312,7 @@
                         {% endif %}
 
                     </a>
+
 
                     <!-- Profile Dropdown -->
 
@@ -325,7 +328,9 @@
 
                         </button>
 
-                        <ul class="dropdown-menu dropdown-menu-end profile-menu">
+
+                        <ul class="dropdown-menu dropdown-menu-end
+                                   shadow-sm profile-menu">
 
                             <li class="px-3 py-2">
 
@@ -335,7 +340,7 @@
 
                                 </div>
 
-                                <div class="text-muted small">
+                                <div class="text-muted small text-break">
 
                                     {{ user.email }}
 
@@ -343,9 +348,13 @@
 
                             </li>
 
+
                             <li>
+
                                 <hr class="dropdown-divider">
+
                             </li>
+
 
                             <li>
 
@@ -357,6 +366,7 @@
                                 </a>
 
                             </li>
+
 
                             <li>
 
@@ -376,24 +386,25 @@
 
                             </li>
 
+
                         </ul>
 
                     </div>
 
+
                 {% else %}
 
-                    <!-- Guest Navigation -->
 
                     <div class="d-flex gap-2">
 
-                        <a class="btn btn-outline-light btn-sm"
+                        <a class="btn btn-outline-success btn-sm px-3"
                            href="{% url 'login' %}">
 
                             Login
 
                         </a>
 
-                        <a class="btn btn-light btn-sm"
+                        <a class="btn btn-success btn-sm px-3"
                            href="{% url 'register' %}">
 
                             Register
@@ -402,7 +413,9 @@
 
                     </div>
 
+
                 {% endif %}
+
 
             </div>
 
@@ -412,7 +425,8 @@
 
 </nav>
 
-<!-- Main Content -->
+
+<!-- Page Content -->
 
 <div class="container">
 
@@ -422,101 +436,100 @@
 
 </div>
 
+
 <!-- Django Message Modals -->
 
-{% if messages %}
+{% for message in messages %}
 
-    {% for message in messages %}
+    <div class="modal fade"
+         id="messageModal{{ forloop.counter }}"
+         tabindex="-1"
+         aria-labelledby="messageModalLabel{{ forloop.counter }}"
+         aria-hidden="true">
 
-        <div class="modal fade"
-             id="messageModal{{ forloop.counter }}"
-             tabindex="-1"
-             aria-labelledby="messageModalLabel{{ forloop.counter }}"
-             aria-hidden="true"
-             data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
 
-            <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
 
-                <div class="modal-content">
+                <div class="modal-header
 
-                    <div class="modal-header border-0
+                    {% if message.tags == 'success' %}
+                        bg-success-subtle
+
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}
+                        bg-danger-subtle
+
+                    {% elif message.tags == 'warning' %}
+                        bg-warning-subtle
+
+                    {% else %}
+                        bg-info-subtle
+
+                    {% endif %}">
+
+
+                    <h5 class="modal-title"
+                        id="messageModalLabel{{ forloop.counter }}">
+
                         {% if message.tags == 'success' %}
-                            bg-success bg-opacity-10
+
+                            Success
+
                         {% elif message.tags == 'error' or message.tags == 'danger' %}
-                            bg-danger bg-opacity-10
+
+                            Error
+
                         {% elif message.tags == 'warning' %}
-                            bg-warning bg-opacity-10
+
+                            Warning
+
                         {% else %}
-                            bg-info bg-opacity-10
-                        {% endif %}">
 
-                        <h5 class="modal-title fw-bold
-                            {% if message.tags == 'success' %}
-                                text-success
-                            {% elif message.tags == 'error' or message.tags == 'danger' %}
-                                text-danger
+                            Notice
+
+                        {% endif %}
+
+                    </h5>
+
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+
+                    </button>
+
+                </div>
+
+
+                <div class="modal-body">
+
+                    {{ message }}
+
+                </div>
+
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn
+
+                            {% if message.tags == 'error' or message.tags == 'danger' %}
+                                btn-danger
+
                             {% elif message.tags == 'warning' %}
-                                text-warning
+                                btn-warning
+
                             {% else %}
-                                text-info
+                                btn-success
+
                             {% endif %}"
-                            id="messageModalLabel{{ forloop.counter }}">
 
-                            {% if message.tags == 'success' %}
+                            data-bs-dismiss="modal">
 
-                                Success
+                        OK
 
-                            {% elif message.tags == 'error' or message.tags == 'danger' %}
-
-                                Error
-
-                            {% elif message.tags == 'warning' %}
-
-                                Warning
-
-                            {% else %}
-
-                                Notice
-
-                            {% endif %}
-
-                        </h5>
-
-                        <button type="button"
-                                class="btn-close"
-                                data-bs-dismiss="modal"
-                                aria-label="Close">
-
-                        </button>
-
-                    </div>
-
-                    <div class="modal-body">
-
-                        {{ message }}
-
-                    </div>
-
-                    <div class="modal-footer border-0">
-
-                        <button type="button"
-                                class="btn
-                                {% if message.tags == 'success' %}
-                                    btn-success
-                                {% elif message.tags == 'error' or message.tags == 'danger' %}
-                                    btn-danger
-                                {% elif message.tags == 'warning' %}
-                                    btn-warning
-                                {% else %}
-                                    btn-primary
-                                {% endif %}"
-                                data-bs-dismiss="modal">
-
-                            OK
-
-                        </button>
-
-                    </div>
+                    </button>
 
                 </div>
 
@@ -524,94 +537,117 @@
 
         </div>
 
-    {% endfor %}
+    </div>
 
-{% endif %}
+{% endfor %}
 
-<!-- Bootstrap JavaScript -->
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 
 <script>
 
     // Password Show / Hide
 
-    document.querySelectorAll('input[type="password"]').forEach(function (input) {
+    document.querySelectorAll('input[type="password"]').forEach(input => {
 
-        var wrapper = document.createElement('div');
+        const wrapper = document.createElement("div");
 
-        wrapper.className = 'position-relative password-wrap';
+        wrapper.className = "position-relative password-wrap";
 
         input.parentNode.insertBefore(wrapper, input);
 
         wrapper.appendChild(input);
 
-        var button = document.createElement('button');
 
-        button.type = 'button';
+        const button = document.createElement("button");
 
-        button.className = 'password-toggle';
+        button.type = "button";
 
-        button.textContent = 'Show';
+        button.className = "password-toggle";
+
+        button.textContent = "Show";
 
         wrapper.appendChild(button);
 
-        button.addEventListener('click', function () {
 
-            var hidden = input.type === 'password';
+        button.addEventListener("click", () => {
 
-            input.type = hidden ? 'text' : 'password';
+            const hidden = input.type === "password";
 
-            button.textContent = hidden ? 'Hide' : 'Show';
+            input.type = hidden ? "text" : "password";
+
+            button.textContent = hidden ? "Hide" : "Show";
 
         });
 
     });
 
 
-    // Auto-show Message Modals
+    // Clean up any leftover modal backdrops on page load
+    document.addEventListener("DOMContentLoaded", () => {
 
-    document.addEventListener('DOMContentLoaded', function () {
+        // Remove the early-paint reset style now that body is ready
+        var resetStyle = document.getElementById('__modal_reset__');
+        if (resetStyle) resetStyle.remove();
 
-        // Clean up any leftover Bootstrap modal state from a previous page
+        // Remove any lingering backdrops from previous page loads
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+            backdrop.remove();
+        });
         document.body.classList.remove('modal-open');
         document.body.style.removeProperty('overflow');
         document.body.style.removeProperty('padding-right');
-        document.querySelectorAll('.modal-backdrop').forEach(function (el) {
-            el.remove();
-        });
 
-        var messageModals = Array.from(
+        // Display Message Modals
+        const modals = Array.from(
+
             document.querySelectorAll('[id^="messageModal"]')
+
         );
 
-        function showNextModal(index) {
 
-            if (index >= messageModals.length) return;
+        function showNext(index) {
 
-            var modalElement = messageModals[index];
+            if (index >= modals.length) return;
 
-            var modal = new bootstrap.Modal(modalElement);
+            const element = modals[index];
 
-            modalElement.addEventListener(
-                'hidden.bs.modal',
-                function () {
-                    showNextModal(index + 1);
+            const modal = new bootstrap.Modal(element);
+
+            element.addEventListener(
+
+                "hidden.bs.modal",
+
+                () => {
+                    // Clean up backdrop
+                    modal.dispose();
+                    
+                    // Remove any lingering backdrop or modal-open class
+                    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+                        backdrop.remove();
+                    });
+                    document.body.classList.remove('modal-open');
+                    document.body.style.removeProperty('overflow');
+                    document.body.style.removeProperty('padding-right');
+                    
+                    showNext(index + 1);
                 },
-                { once: true }
+
+                {once: true}
+
             );
 
             modal.show();
 
         }
 
-        showNextModal(0);
+        showNext(0);
 
     });
 
 </script>
 
-<!-- Page Specific JavaScript -->
 
 {% block extra_js %}{% endblock %}
 

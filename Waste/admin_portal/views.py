@@ -1,23 +1,90 @@
 import csv
-from datetime import timedelta
+from collections import Counter
+from datetime import datetime, time, timedelta
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib import messages
 from django.db.models import Q, Count
-from django.db.models.functions import TruncDate
 from django.db import IntegrityError, transaction
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.http import HttpResponse
 
 from app.models import User, Report, WasteCategory, CommunityEvent
-from .forms import AdminLoginForm, AdminCategoryForm, AdminReportForm, AdminProfileForm, AdminEventForm
+
+from .forms import (
+    AdminLoginForm,
+    AdminCategoryForm,
+    AdminReportForm,
+    AdminProfileForm,
+    AdminEventForm,
+)
+
 from .decorators import admin_required
 
+
+# ==========================================
+# DATE AND TIME HELPERS
+# ==========================================
+
+def local_midnight(date):
+
+    return timezone.make_aware(
+        datetime.combine(date, time.min),
+        timezone.get_current_timezone()
+    )
+
+
+def filter_report_dates(reports, start_date=None, end_date=None):
+
+    if start_date:
+
+        reports = reports.filter(
+            created_at__gte=local_midnight(start_date)
+        )
+
+    if end_date:
+
+        reports = reports.filter(
+            created_at__lt=local_midnight(
+                end_date + timedelta(days=1)
+            )
+        )
+
+    return reports
+
+
+def get_daily_report_counts(reports):
+
+    daily_counts = Counter()
+
+    current_timezone = timezone.get_current_timezone()
+
+    report_dates = reports.order_by().values_list(
+        "created_at",
+        flat=True
+    )
+
+    for created_at in report_dates.iterator():
+
+        local_date = timezone.localtime(
+            created_at,
+            current_timezone
+        ).date()
+
+        daily_counts[local_date] += 1
+
+    return daily_counts
+
+
+# ==========================================
+# ADMIN LOGIN
+# ==========================================
 
 def admin_login_view(request):
 
@@ -46,6 +113,10 @@ def admin_login_view(request):
     )
 
 
+# ==========================================
+# ADMIN LOGOUT
+# ==========================================
+
 @require_POST
 @admin_required
 def admin_logout_view(request):
@@ -55,7 +126,12 @@ def admin_logout_view(request):
     return redirect("admin_portal:login")
 
 
+# ==========================================
+# DASHBOARD
+# ==========================================
+
 @admin_required
+@never_cache
 def dashboard_view(request):
 
     total_reports = Report.objects.count()
@@ -84,38 +160,35 @@ def dashboard_view(request):
         (resolved_reports / total_reports) * 100, 1
     ) if total_reports else 0
 
-    # Reports submitted during the last 7 days
+    # Waste reporting activity - last 7 days
 
     today = timezone.localdate()
+
     start_date = today - timedelta(days=6)
 
-    weekly_reports = (
-        Report.objects.filter(
-            created_at__date__gte=start_date,
-            created_at__date__lte=today
-        )
-        .annotate(day=TruncDate("created_at"))
-        .values("day")
-        .annotate(total=Count("id"))
-        .order_by("day")
+    weekly_reports = filter_report_dates(
+        Report.objects.all(),
+        start_date=start_date,
+        end_date=today
     )
 
-    report_counts = {
-        item["day"]: item["total"]
-        for item in weekly_reports
-    }
+    report_counts = get_daily_report_counts(
+        weekly_reports
+    )
 
     chart_labels = []
     chart_data = []
 
     for i in range(7):
 
-        date = start_date + timedelta(days=i)
+        current_date = start_date + timedelta(days=i)
 
-        chart_labels.append(date.strftime("%a"))
+        chart_labels.append(
+            current_date.strftime("%a %d").replace(" 0", " ")
+        )
 
         chart_data.append(
-            report_counts.get(date, 0)
+            report_counts.get(current_date, 0)
         )
 
     # Waste category distribution
@@ -133,6 +206,7 @@ def dashboard_view(request):
     ]
 
     context = {
+
         "total_users": User.objects.filter(
             is_staff=False
         ).count(),
@@ -159,6 +233,7 @@ def dashboard_view(request):
 
         "category_labels": category_labels,
         "category_data": category_data,
+
     }
 
     return render(
@@ -167,47 +242,10 @@ def dashboard_view(request):
         context
     )
 
-    context = {
-        "total_users": User.objects.filter(
-            is_staff=False
-        ).count(),
 
-        "total_reports": Report.objects.count(),
-
-        "pending_reports": Report.objects.filter(
-            status=Report.Status.PENDING
-        ).count(),
-
-        "accepted_reports": Report.objects.filter(
-            status=Report.Status.ACCEPTED
-        ).count(),
-
-        "in_progress_reports": Report.objects.filter(
-            status=Report.Status.IN_PROGRESS
-        ).count(),
-
-        "resolved_reports": Report.objects.filter(
-            status=Report.Status.RESOLVED
-        ).count(),
-
-        "rejected_reports": Report.objects.filter(
-            status=Report.Status.REJECTED
-        ).count(),
-
-        "total_categories": WasteCategory.objects.filter(
-            is_active=True
-        ).count(),
-
-        "recent_reports": Report.objects.select_related(
-            "user", "category"
-        ).order_by("-created_at")[:5],
-    }
-
-    return render(
-        request,
-        "admin_dashboard.html",
-        context
-    )
+# ==========================================
+# ACCOUNT SETTINGS
+# ==========================================
 
 @admin_required
 def account_settings_view(request):
@@ -240,7 +278,6 @@ def account_settings_view(request):
 
                 return redirect("admin_portal:settings")
 
-
         elif request.POST.get("action") == "change_password":
 
             password_form = PasswordChangeForm(
@@ -264,11 +301,9 @@ def account_settings_view(request):
 
                 return redirect("admin_portal:settings")
 
-
     context = {
 
         "profile_form": profile_form,
-
         "password_form": password_form,
 
     }
@@ -277,7 +312,12 @@ def account_settings_view(request):
         request,
         "admin_settings.html",
         context
-    )    
+    )
+
+
+# ==========================================
+# WASTE REPORTS
+# ==========================================
 
 @admin_required
 def reports_view(request):
@@ -297,16 +337,19 @@ def reports_view(request):
     if search:
 
         query = (
+
             Q(user__full_name__icontains=search) |
             Q(user__username__icontains=search) |
             Q(user__email__icontains=search) |
             Q(description__icontains=search) |
             Q(category__name__icontains=search)
+
         )
 
         report_id = search.lstrip("#")
 
         if report_id.isdigit() and len(report_id) <= 18:
+
             query |= Q(id=int(report_id))
 
         reports = reports.filter(query)
@@ -314,34 +357,40 @@ def reports_view(request):
     # Filter by status
 
     if status in Report.Status.values:
+
         reports = reports.filter(status=status)
 
     # Filter by category
 
     if category.isdigit() and len(category) <= 18:
-        reports = reports.filter(category_id=int(category))
+
+        reports = reports.filter(
+            category_id=int(category)
+        )
 
     # Filter by date
 
     try:
+
         start_date = parse_date(date_from)
+
     except ValueError:
+
         start_date = None
 
     try:
+
         end_date = parse_date(date_to)
+
     except ValueError:
+
         end_date = None
 
-    if start_date:
-        reports = reports.filter(
-            created_at__date__gte=start_date
-        )
-
-    if end_date:
-        reports = reports.filter(
-            created_at__date__lte=end_date
-        )
+    reports = filter_report_dates(
+        reports,
+        start_date=start_date,
+        end_date=end_date
+    )
 
     # Pagination
 
@@ -396,7 +445,12 @@ def reports_view(request):
         request,
         "admin_reports.html",
         context
-    )    
+    )
+
+
+# ==========================================
+# REPORT DETAILS
+# ==========================================
 
 @admin_required
 def report_detail_view(request, report_id):
@@ -438,15 +492,23 @@ def report_detail_view(request, report_id):
         form = AdminReportForm(instance=report)
 
     context = {
+
         "report": report,
+
         "form": form,
+
     }
 
     return render(
         request,
         "admin_report_detail.html",
         context
-    )    
+    )
+
+
+# ==========================================
+# WASTE CATEGORIES
+# ==========================================
 
 @admin_required
 def categories_view(request):
@@ -470,6 +532,7 @@ def render_categories(request, form, editing_category=None):
     # Search categories
 
     if search:
+
         categories = categories.filter(
             name__icontains=search
         )
@@ -523,7 +586,10 @@ def render_categories(request, form, editing_category=None):
 
         "editing_category": editing_category,
 
-        "open_modal": form.is_bound or editing_category is not None,
+        "open_modal": (
+            form.is_bound
+            or editing_category is not None
+        ),
 
     }
 
@@ -531,7 +597,12 @@ def render_categories(request, form, editing_category=None):
         request,
         "admin_categories.html",
         context
-    )    
+    )
+
+
+# ==========================================
+# CREATE CATEGORY
+# ==========================================
 
 @admin_required
 @require_POST
@@ -544,6 +615,7 @@ def category_create_view(request):
         try:
 
             with transaction.atomic():
+
                 form.save()
 
         except IntegrityError:
@@ -562,8 +634,15 @@ def category_create_view(request):
 
             return redirect("admin_portal:categories")
 
-    return render_categories(request, form)
+    return render_categories(
+        request,
+        form
+    )
 
+
+# ==========================================
+# UPDATE CATEGORY
+# ==========================================
 
 @admin_required
 def category_update_view(request, category_id):
@@ -585,6 +664,7 @@ def category_update_view(request, category_id):
             try:
 
                 with transaction.atomic():
+
                     form.save()
 
             except IntegrityError:
@@ -613,8 +693,12 @@ def category_update_view(request, category_id):
         request,
         form,
         editing_category=category
-    )    
+    )
 
+
+# ==========================================
+# ACTIVATE / DEACTIVATE CATEGORY
+# ==========================================
 
 @admin_required
 @require_POST
@@ -642,7 +726,11 @@ def category_toggle_view(request, category_id):
         update_fields=["is_active"]
     )
 
-    status = "activated" if category.is_active else "deactivated"
+    status = (
+        "activated"
+        if category.is_active
+        else "deactivated"
+    )
 
     messages.success(
         request,
@@ -652,10 +740,15 @@ def category_toggle_view(request, category_id):
     return redirect("admin_portal:categories")
 
 
+# ==========================================
+# USER MANAGEMENT
+# ==========================================
+
 @admin_required
 def users_view(request):
 
     search = request.GET.get("search", "").strip()
+
     status = request.GET.get("status", "")
 
     # Only citizen accounts
@@ -674,22 +767,28 @@ def users_view(request):
     if search:
 
         users = users.filter(
+
             Q(full_name__icontains=search) |
             Q(username__icontains=search) |
             Q(email__icontains=search) |
             Q(phone_number__icontains=search) |
             Q(address__icontains=search)
+
         )
 
-    # Account status filter
+    # Filter account status
 
     if status == "active":
 
-        users = users.filter(is_active=True)
+        users = users.filter(
+            is_active=True
+        )
 
     elif status == "inactive":
 
-        users = users.filter(is_active=False)
+        users = users.filter(
+            is_active=False
+        )
 
     # Pagination
 
@@ -728,21 +827,33 @@ def users_view(request):
         request,
         "admin_users.html",
         context
-    )    
+    )
+
+
+# ==========================================
+# CITIZEN DETAILS
+# ==========================================
 
 @admin_required
 def user_detail_view(request, user_id):
 
     citizen = get_object_or_404(
+
         User,
+
         pk=user_id,
+
         is_staff=False,
+
         is_superuser=False
+
     )
 
     reports = Report.objects.filter(
         user=citizen
-    ).select_related("category").order_by("-created_at")
+    ).select_related(
+        "category"
+    ).order_by("-created_at")
 
     # Filter reporting history
 
@@ -758,13 +869,17 @@ def user_detail_view(request, user_id):
 
     # Pagination
 
-    paginator = Paginator(filtered_reports, 10)
+    paginator = Paginator(
+        filtered_reports,
+        10
+    )
 
     page_obj = paginator.get_page(
         request.GET.get("page")
     )
 
     params = request.GET.copy()
+
     params.pop("page", None)
 
     context = {
@@ -807,9 +922,12 @@ def user_detail_view(request, user_id):
         request,
         "admin_user_detail.html",
         context
-    )   
-    
+    )
 
+
+# ==========================================
+# ANALYTICS FILTER
+# ==========================================
 
 def get_analytics_reports(request):
 
@@ -817,21 +935,31 @@ def get_analytics_reports(request):
 
     default_start = today - timedelta(days=29)
 
+    # Start date
+
     try:
+
         date_from = parse_date(
             request.GET.get("date_from", "")
         ) or default_start
 
     except ValueError:
+
         date_from = default_start
 
+    # End date
+
     try:
+
         date_to = parse_date(
             request.GET.get("date_to", "")
         ) or today
 
     except ValueError:
+
         date_to = today
+
+    # Prevent future end date
 
     date_to = min(date_to, today)
 
@@ -841,18 +969,25 @@ def get_analytics_reports(request):
 
         date_from = date_to - timedelta(days=29)
 
-    # Limit daily analytics to one year
+    # Limit analytics period
 
     if (date_to - date_from).days > 365:
 
         date_from = date_to - timedelta(days=365)
 
+    # Selected waste category
+
     category = request.GET.get("category", "")
 
-    reports = Report.objects.filter(
+    # Timezone-aware date filtering
 
-        created_at__date__gte=date_from,
-        created_at__date__lte=date_to
+    reports = filter_report_dates(
+
+        Report.objects.all(),
+
+        start_date=date_from,
+
+        end_date=date_to
 
     )
 
@@ -863,19 +998,25 @@ def get_analytics_reports(request):
         )
 
     else:
+
         category = ""
 
-    return reports, date_from, date_to, category  
+    return reports, date_from, date_to, category
 
+
+# ==========================================
+# REPORTS AND ANALYTICS
+# ==========================================
 
 @admin_required
+@never_cache
 def analytics_view(request):
 
     reports, date_from, date_to, category = (
         get_analytics_reports(request)
     )
 
-    # Report Statistics
+    # Report statistics
 
     stats = reports.aggregate(
 
@@ -883,36 +1024,50 @@ def analytics_view(request):
 
         pending=Count(
             "id",
-            filter=Q(status=Report.Status.PENDING)
+            filter=Q(
+                status=Report.Status.PENDING
+            )
         ),
 
         accepted=Count(
             "id",
-            filter=Q(status=Report.Status.ACCEPTED)
+            filter=Q(
+                status=Report.Status.ACCEPTED
+            )
         ),
 
         in_progress=Count(
             "id",
-            filter=Q(status=Report.Status.IN_PROGRESS)
+            filter=Q(
+                status=Report.Status.IN_PROGRESS
+            )
         ),
 
         resolved=Count(
             "id",
-            filter=Q(status=Report.Status.RESOLVED)
+            filter=Q(
+                status=Report.Status.RESOLVED
+            )
         ),
 
         rejected=Count(
             "id",
-            filter=Q(status=Report.Status.REJECTED)
+            filter=Q(
+                status=Report.Status.REJECTED
+            )
         ),
 
         reporting_citizens=Count(
+
             "user",
+
             distinct=True,
+
             filter=Q(
                 user__is_staff=False,
                 user__is_superuser=False
             )
+
         ),
 
     )
@@ -920,37 +1075,24 @@ def analytics_view(request):
     total_reports = stats["total"]
 
     resolution_rate = round(
-        stats["resolved"] / total_reports * 100, 1
+
+        stats["resolved"] / total_reports * 100,
+
+        1
+
     ) if total_reports else 0
 
-    # Daily Reporting Trends
+    # Daily reporting trends
 
-    daily_reports = (
-
-        reports.annotate(
-            day=TruncDate("created_at")
-        )
-
-        .values("day")
-
-        .annotate(total=Count("id"))
-
-        .order_by("day")
-
-    )
-
-    daily_counts = {
-
-        item["day"]: item["total"]
-
-        for item in daily_reports
-
-    }
+    daily_counts = get_daily_report_counts(reports)
 
     trend_labels = []
+
     trend_data = []
 
-    number_of_days = (date_to - date_from).days + 1
+    number_of_days = (
+        date_to - date_from
+    ).days + 1
 
     for i in range(number_of_days):
 
@@ -964,31 +1106,37 @@ def analytics_view(request):
             daily_counts.get(current_date, 0)
         )
 
-    # Status Distribution
+    # Status distribution
 
     status_labels = [
+
         "Pending",
         "Accepted",
         "In Progress",
         "Resolved",
         "Rejected",
+
     ]
 
     status_data = [
+
         stats["pending"],
         stats["accepted"],
         stats["in_progress"],
         stats["resolved"],
         stats["rejected"],
+
     ]
 
-    # Category Distribution
+    # Waste category distribution
 
     category_distribution = list(
 
         reports.values("category__name")
 
-        .annotate(total=Count("id"))
+        .annotate(
+            total=Count("id")
+        )
 
         .order_by("-total")
 
@@ -1010,7 +1158,7 @@ def analytics_view(request):
 
     ]
 
-    # Top Reporting Citizens
+    # Top reporting citizens
 
     top_citizens = (
 
@@ -1020,10 +1168,15 @@ def analytics_view(request):
         )
 
         .values(
+
             "user__id",
+
             "user__full_name",
+
             "user__username",
+
             "user__email"
+
         )
 
         .annotate(
@@ -1031,10 +1184,13 @@ def analytics_view(request):
             total_reports=Count("id"),
 
             resolved_reports=Count(
+
                 "id",
+
                 filter=Q(
                     status=Report.Status.RESOLVED
                 )
+
             )
 
         )
@@ -1050,6 +1206,7 @@ def analytics_view(request):
         "resolution_rate": resolution_rate,
 
         "date_from": date_from,
+
         "date_to": date_to,
 
         "categories": WasteCategory.objects.all(),
@@ -1057,12 +1214,15 @@ def analytics_view(request):
         "selected_category": category,
 
         "trend_labels": trend_labels,
+
         "trend_data": trend_data,
 
         "status_labels": status_labels,
+
         "status_data": status_data,
 
         "category_labels": category_labels,
+
         "category_data": category_data,
 
         "category_distribution": category_distribution,
@@ -1075,11 +1235,17 @@ def analytics_view(request):
         request,
         "admin_analytics.html",
         context
-    )      
+    )
+
+
+# ==========================================
+# CSV VALUE VALIDATION
+# ==========================================
 
 def safe_csv_value(value):
 
     if value is None:
+
         return ""
 
     value = str(value)
@@ -1087,13 +1253,23 @@ def safe_csv_value(value):
     # Prevent spreadsheet formula injection
 
     if value.lstrip().startswith(
+
         ("=", "+", "-", "@")
-    ) or value.startswith(("\t", "\r", "\n")):
+
+    ) or value.startswith(
+
+        ("\t", "\r", "\n")
+
+    ):
 
         return "'" + value
 
     return value
 
+
+# ==========================================
+# EXPORT ANALYTICS CSV
+# ==========================================
 
 @admin_required
 def export_analytics_view(request):
@@ -1103,8 +1279,11 @@ def export_analytics_view(request):
     )
 
     reports = reports.select_related(
+
         "user",
+
         "category"
+
     ).order_by("-created_at")
 
     response = HttpResponse(
@@ -1126,13 +1305,21 @@ def export_analytics_view(request):
     writer.writerow([
 
         "Report ID",
+
         "Reported By",
+
         "Waste Category",
+
         "Description",
+
         "Status",
+
         "Latitude",
+
         "Longitude",
+
         "Admin Remarks",
+
         "Submitted Date",
 
     ])
@@ -1144,12 +1331,17 @@ def export_analytics_view(request):
             report.id,
 
             safe_csv_value(
-                report.user.full_name or report.user.username
+                report.user.full_name
+                or report.user.username
             ),
 
-            safe_csv_value(report.category.name),
+            safe_csv_value(
+                report.category.name
+            ),
 
-            safe_csv_value(report.description),
+            safe_csv_value(
+                report.description
+            ),
 
             report.get_status_display(),
 
@@ -1157,7 +1349,9 @@ def export_analytics_view(request):
 
             report.longitude,
 
-            safe_csv_value(report.admin_remarks),
+            safe_csv_value(
+                report.admin_remarks
+            ),
 
             timezone.localtime(
                 report.created_at
@@ -1165,43 +1359,76 @@ def export_analytics_view(request):
 
         ])
 
-    return response 
+    return response
 
+
+# ==========================================
+# COMMUNITY EVENTS
+# ==========================================
 
 @admin_required
 def events_view(request):
 
     today = timezone.localdate()
+
     search = request.GET.get("search", "").strip()
+
     status = request.GET.get("status", "")
 
     events = CommunityEvent.objects.all()
 
+    # Search events
+
     if search:
+
         events = events.filter(
+
             Q(title__icontains=search) |
+
             Q(place_name__icontains=search)
+
         )
 
+    # Filter event status
+
     if status == "upcoming":
-        events = events.filter(event_date__gt=today)
+
+        events = events.filter(
+            event_date__gt=today
+        )
 
     elif status == "ongoing":
-        events = events.filter(event_date=today)
+
+        events = events.filter(
+            event_date=today
+        )
 
     elif status == "completed":
-        events = events.filter(event_date__lt=today)
+
+        events = events.filter(
+            event_date__lt=today
+        )
+
+    # Pagination
 
     paginator = Paginator(events, 10)
-    page_obj = paginator.get_page(request.GET.get("page"))
+
+    page_obj = paginator.get_page(
+        request.GET.get("page")
+    )
 
     params = request.GET.copy()
+
     params.pop("page", None)
 
     context = {
+
         "page_obj": page_obj,
+
         "search": search,
+
         "selected_status": status,
+
         "query_string": params.urlencode(),
 
         "total_events": CommunityEvent.objects.count(),
@@ -1217,19 +1444,32 @@ def events_view(request):
         "completed_events": CommunityEvent.objects.filter(
             event_date__lt=today
         ).count(),
+
     }
 
-    return render(request, "admin_events.html", context)
+    return render(
+        request,
+        "admin_events.html",
+        context
+    )
 
+
+# ==========================================
+# CREATE COMMUNITY EVENT
+# ==========================================
 
 @admin_required
 def event_create_view(request):
 
     if request.method == "POST":
 
-        form = AdminEventForm(request.POST, request.FILES)
+        form = AdminEventForm(
+            request.POST,
+            request.FILES
+        )
 
         if form.is_valid():
+
             form.save()
 
             messages.success(
@@ -1240,35 +1480,52 @@ def event_create_view(request):
             return redirect("admin_portal:events")
 
     else:
+
         form = AdminEventForm()
+
+    context = {
+
+        "form": form,
+
+        "page_title": "Create Event",
+
+        "editing": False,
+
+    }
 
     return render(
         request,
         "admin_event_form.html",
-        {
-            "form": form,
-            "page_title": "Create Event",
-            "editing": False,
-        }
+        context
     )
 
+
+# ==========================================
+# UPDATE COMMUNITY EVENT
+# ==========================================
 
 @admin_required
 def event_update_view(request, event_id):
 
     event = get_object_or_404(
-        CommunityEvent, pk=event_id
+        CommunityEvent,
+        pk=event_id
     )
 
     if request.method == "POST":
 
         form = AdminEventForm(
+
             request.POST,
+
             request.FILES,
+
             instance=event
+
         )
 
         if form.is_valid():
+
             form.save()
 
             messages.success(
@@ -1279,26 +1536,41 @@ def event_update_view(request, event_id):
             return redirect("admin_portal:events")
 
     else:
-        form = AdminEventForm(instance=event)
+
+        form = AdminEventForm(
+            instance=event
+        )
+
+    context = {
+
+        "form": form,
+
+        "event": event,
+
+        "page_title": "Edit Event",
+
+        "editing": True,
+
+    }
 
     return render(
         request,
         "admin_event_form.html",
-        {
-            "form": form,
-            "event": event,
-            "page_title": "Edit Event",
-            "editing": True,
-        }
+        context
     )
 
+
+# ==========================================
+# DELETE COMMUNITY EVENT
+# ==========================================
 
 @admin_required
 @require_POST
 def event_delete_view(request, event_id):
 
     event = get_object_or_404(
-        CommunityEvent, pk=event_id
+        CommunityEvent,
+        pk=event_id
     )
 
     event.delete()
@@ -1308,4 +1580,4 @@ def event_delete_view(request, event_id):
         "Community event deleted successfully."
     )
 
-    return redirect("admin_portal:events")       
+    return redirect("admin_portal:events")

@@ -1,16 +1,8 @@
-
 {% extends "admin_base.html" %}
 
 {% block title %}Report #{{ report.id }}{% endblock %}
 
 {% block breadcrumb %}Report Details{% endblock %}
-
-{% block extra_css %}
-
-<link rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-{% endblock %}
 
 {% block content %}
 
@@ -25,24 +17,25 @@
 
 </a>
 
+
 <!-- Page Heading -->
 
 <div class="page-heading">
 
     <div>
 
-        <div class="welcome-label">REPORT DETAILS</div>
-
-        <h1>Report #{{ report.id }}</h1>
+        <h1>Waste Report #{{ report.id }}</h1>
 
         <p>
+
             Submitted on
-            {{ report.created_at|date:"F d, Y - h:i A" }}
+            {{ report.created_at|date:"d F Y, h:i A" }}
+
         </p>
 
     </div>
 
-    <span class="status-badge detail-status status-{{ report.status }}">
+    <span class="status-badge status-{{ report.status }}">
 
         <span></span>
 
@@ -52,90 +45,127 @@
 
 </div>
 
-<div class="report-detail-grid">
+
+<!-- Main Report Layout -->
+
+<div class="row g-4">
 
     <!-- Left Column -->
 
-    <div class="detail-column">
+    <div class="col-xl-8">
 
-        <!-- Original and Cleanup Evidence -->
+        <!-- Photographic Evidence -->
 
-        <section class="panel">
+        <section class="panel mb-4">
 
             <div class="panel-heading">
 
                 <div>
 
-                    <h3>Waste evidence</h3>
+                    <h3>Photographic evidence</h3>
 
-                    <p>Photographic evidence of the reported waste.</p>
+                    <p>Images submitted for this waste report.</p>
 
-                </div>
-
-                <div class="stat-icon green">
-                    <i class="bi bi-camera"></i>
                 </div>
 
             </div>
 
-            <div class="evidence-grid {% if report.after_photo %}has-after{% endif %}">
+            <div class="row g-3">
 
-                <div class="evidence-item">
+                <!-- Before Cleanup -->
 
-                    {% if report.photo %}
+                <div class="{% if report.after_photo %}col-md-6{% else %}col-12{% endif %}">
 
-                        <a href="{{ report.photo.url }}"
-                           target="_blank"
-                           rel="noopener noreferrer">
+                    <div class="report-evidence-box">
 
-                            <img src="{{ report.photo.url }}"
-                                 class="evidence-image"
-                                 alt="Waste before cleanup">
+                        {% if report.photo %}
 
-                        </a>
+                            <a href="{{ report.photo.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
 
-                    {% else %}
+                                <img src="{{ report.photo.url }}"
+                                     class="report-detail-image"
+                                     alt="Waste before cleanup">
 
-                        <div class="empty-state">
-                            <i class="bi bi-image"></i>
-                            <p>No image available.</p>
+                            </a>
+
+                        {% else %}
+
+                            <div class="report-no-image">
+
+                                <i class="bi bi-image"></i>
+
+                                <span>No image submitted</span>
+
+                            </div>
+
+                        {% endif %}
+
+                        <div class="report-evidence-footer">
+
+                            <strong>Before cleanup</strong>
+
+                            {% if report.photo %}
+
+                                <a href="{{ report.photo.url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="report-image-link">
+
+                                    <i class="bi bi-arrows-fullscreen"></i>
+
+                                    View original
+
+                                </a>
+
+                            {% endif %}
+
                         </div>
-
-                    {% endif %}
-
-                    <div class="evidence-caption">
-
-                        <span class="evidence-label before-label">
-                            Before cleanup
-                        </span>
 
                     </div>
 
                 </div>
+
+
+                <!-- After Cleanup -->
 
                 {% if report.after_photo %}
 
-                <div class="evidence-item">
+                    <div class="col-md-6">
 
-                    <a href="{{ report.after_photo.url }}"
-                       target="_blank"
-                       rel="noopener noreferrer">
+                        <div class="report-evidence-box">
 
-                        <img src="{{ report.after_photo.url }}"
-                             class="evidence-image"
-                             alt="Waste after cleanup">
+                            <a href="{{ report.after_photo.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
 
-                    </a>
+                                <img src="{{ report.after_photo.url }}"
+                                     class="report-detail-image"
+                                     alt="Waste after cleanup">
 
-                    <div class="evidence-caption">
+                            </a>
 
-                        <span class="evidence-label after-label">
-                            After cleanup
-                        </span>
+                            <div class="report-evidence-footer">
+
+                                <strong>After cleanup</strong>
+
+                                <a href="{{ report.after_photo.url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="report-image-link">
+
+                                    <i class="bi bi-arrows-fullscreen"></i>
+
+                                    View original
+
+                                </a>
+
+                            </div>
+
+                        </div>
 
                     </div>
-
-                </div>
 
                 {% endif %}
 
@@ -143,42 +173,60 @@
 
         </section>
 
-        <!-- Description -->
 
-        <section class="panel">
+        <!-- Report Information -->
+
+        <section class="panel mb-4">
 
             <div class="panel-heading">
 
-                <div>
-                    <h3>Report description</h3>
-                    <p>Information provided by the citizen.</p>
-                </div>
+                <h3>Report information</h3>
 
             </div>
 
-            <div class="report-description">
+            <div class="row g-4">
 
-                {{ report.description|linebreaksbr }}
+                <div class="col-md-6">
 
-            </div>
+                    <div class="report-info-field">
 
-            <div class="detail-meta-grid">
+                        <span>Waste category</span>
 
-                <div class="detail-field">
+                        <strong>{{ report.category.name }}</strong>
 
-                    <span>Waste category</span>
-
-                    <strong>{{ report.category.name }}</strong>
+                    </div>
 
                 </div>
 
-                <div class="detail-field">
+                <div class="col-md-6">
 
-                    <span>Last updated</span>
+                    <div class="report-info-field">
 
-                    <strong>
-                        {{ report.updated_at|date:"M d, Y - h:i A" }}
-                    </strong>
+                        <span>Last updated</span>
+
+                        <strong>
+
+                            {{ report.updated_at|date:"d M Y, h:i A" }}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-12">
+
+                    <div class="report-info-field">
+
+                        <span>Description</span>
+
+                        <div class="report-description-text">
+
+                            {{ report.description|default:"No description provided."|linebreaksbr }}
+
+                        </div>
+
+                    </div>
 
                 </div>
 
@@ -186,46 +234,102 @@
 
         </section>
 
-        <!-- Location -->
 
-        <section class="panel">
+        <!-- Audio Recording -->
+
+        <section class="panel mb-4">
 
             <div class="panel-heading">
 
-                <div>
-                    <h3>Reported location</h3>
-                    <p>Geographical location of the waste.</p>
+                <h3>Audio recording</h3>
+
+            </div>
+
+            {% if report.audio %}
+
+                <div class="report-audio-box">
+
+                    <div class="report-audio-icon">
+
+                        <i class="bi bi-mic"></i>
+
+                    </div>
+
+                    <div class="report-audio-content">
+
+                        <strong>Citizen voice recording</strong>
+
+                        <audio controls
+                               preload="none"
+                               src="{% url 'report_audio' report.id %}">
+
+                            Your browser does not support audio playback.
+
+                        </audio>
+
+                    </div>
+
                 </div>
 
-                <div class="stat-icon green">
-                    <i class="bi bi-geo-alt"></i>
+            {% else %}
+
+                <div class="report-empty-audio">
+
+                    <i class="bi bi-mic-mute"></i>
+
+                    No audio recording was submitted.
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- Reported Location -->
+
+        <section class="panel mb-4">
+
+            <div class="panel-heading">
+
+                <h3>Reported location</h3>
+
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <div class="report-info-field">
+
+                        <span>Latitude</span>
+
+                        <strong>{{ report.latitude }}</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="report-info-field">
+
+                        <span>Longitude</span>
+
+                        <strong>{{ report.longitude }}</strong>
+
+                    </div>
+
                 </div>
 
             </div>
 
-            <div id="reportMap" class="report-map"></div>
-
-            <div class="coordinate-grid">
-
-                <div class="detail-field">
-                    <span>Latitude</span>
-                    <strong>{{ report.latitude }}</strong>
-                </div>
-
-                <div class="detail-field">
-                    <span>Longitude</span>
-                    <strong>{{ report.longitude }}</strong>
-                </div>
-
-            </div>
-
-            <a id="directionsLink"
-               class="outline-btn map-link"
+            <a href="https://www.google.com/maps/search/?api=1&amp;query={{ report.latitude|stringformat:'f' }},{{ report.longitude|stringformat:'f' }}"
                target="_blank"
                rel="noopener noreferrer"
-               hidden>
+               class="outline-btn mt-3">
 
-                <i class="bi bi-box-arrow-up-right"></i>
+                <i class="bi bi-geo-alt"></i>
 
                 Open in Google Maps
 
@@ -235,20 +339,18 @@
 
     </div>
 
+
     <!-- Right Column -->
 
-    <div class="detail-column">
+    <div class="col-xl-4">
 
         <!-- Citizen Information -->
 
-        <section class="panel">
+        <section class="panel mb-4">
 
             <div class="panel-heading">
 
-                <div>
-                    <h3>Citizen information</h3>
-                    <p>Details of the reporting citizen.</p>
-                </div>
+                <h3>Reported by</h3>
 
             </div>
 
@@ -263,7 +365,9 @@
                 <div>
 
                     <h4>
+
                         {{ report.user.full_name|default:report.user.username }}
+
                     </h4>
 
                     <p>Registered citizen</p>
@@ -274,23 +378,36 @@
 
             <div class="citizen-fields">
 
-                <div class="detail-field">
+                <div class="report-info-field">
+
                     <span>Email address</span>
+
                     <strong>{{ report.user.email }}</strong>
+
                 </div>
 
-                <div class="detail-field">
+                <div class="report-info-field">
+
                     <span>Phone number</span>
+
                     <strong>
+
                         {{ report.user.phone_number|default:"Not provided" }}
+
                     </strong>
+
                 </div>
 
-                <div class="detail-field">
+                <div class="report-info-field">
+
                     <span>Address</span>
+
                     <strong>
+
                         {{ report.user.address|default:"Not provided" }}
+
                     </strong>
+
                 </div>
 
             </div>
@@ -298,9 +415,7 @@
             {% if not report.user.is_staff and not report.user.is_superuser %}
 
                 <a href="{% url 'admin_portal:user_detail' report.user.id %}"
-                class="outline-btn citizen-profile-link">
-
-                    <i class="bi bi-person"></i>
+                   class="outline-btn w-100 mt-4">
 
                     View citizen profile
 
@@ -312,9 +427,10 @@
 
         </section>
 
+
         <!-- Report Management -->
 
-        <section class="panel management-panel">
+        <section class="panel mb-4">
 
             <div class="panel-heading">
 
@@ -322,12 +438,8 @@
 
                     <h3>Manage report</h3>
 
-                    <p>Update the report status and cleanup evidence.</p>
+                    <p>Update the status and cleanup evidence.</p>
 
-                </div>
-
-                <div class="stat-icon green">
-                    <i class="bi bi-pencil-square"></i>
                 </div>
 
             </div>
@@ -339,6 +451,9 @@
                 {% csrf_token %}
 
                 {{ form.non_field_errors }}
+
+
+                <!-- Report Status -->
 
                 <div class="form-group">
 
@@ -354,17 +469,19 @@
 
                 </div>
 
-                <div id="statusHint" class="status-hint">
-
-                    Select the appropriate status for this report.
+                <div id="statusHint"
+                     class="report-status-hint">
 
                 </div>
+
+
+                <!-- Administrator Remarks -->
 
                 <div class="form-group">
 
                     <label for="{{ form.admin_remarks.id_for_label }}">
 
-                        Admin remarks
+                        Administrator remarks
 
                     </label>
 
@@ -372,13 +489,16 @@
 
                     {{ form.admin_remarks.errors }}
 
-                    <div class="input-caption">
+                    <div class="form-text">
+
                         Maximum 255 characters.
+
                     </div>
 
                 </div>
 
-                <!-- After Cleanup Photo -->
+
+                <!-- Cleanup Evidence -->
 
                 <div id="afterPhotoSection">
 
@@ -386,53 +506,38 @@
 
                         <label for="{{ form.after_photo.id_for_label }}">
 
-                            After-cleanup evidence
+                            After-cleanup photograph
 
                         </label>
 
-                        {% if report.after_photo %}
+                        <img id="afterPhotoPreview"
+                             class="report-upload-preview"
+                             alt="Cleanup photograph preview"
+                             {% if report.after_photo %}
+                                 src="{{ report.after_photo.url }}"
+                             {% else %}
+                                 hidden
+                             {% endif %}>
 
-                            <img src="{{ report.after_photo.url }}"
-                                 id="afterPhotoPreview"
-                                 class="upload-preview"
-                                 alt="Current cleanup evidence">
-
-                        {% else %}
-
-                            <img id="afterPhotoPreview"
-                                 class="upload-preview"
-                                 alt="Cleanup evidence preview"
-                                 hidden>
-
-                        {% endif %}
-
-                        <label for="{{ form.after_photo.id_for_label }}"
-                               class="upload-zone">
-
-                            <i class="bi bi-cloud-arrow-up"></i>
-
-                            <strong>Click to upload a photo</strong>
-
-                            <span>
-                                Image file, maximum 5 MB
-                            </span>
-
-                        </label>
-
-                        <div class="upload-file-input">
-
-                            {{ form.after_photo }}
-
-                        </div>
+                        {{ form.after_photo }}
 
                         {{ form.after_photo.errors }}
+
+                        <div class="form-text">
+
+                            Upload an image up to 5 MB.
+
+                        </div>
 
                     </div>
 
                 </div>
 
+
+                <!-- Save Changes -->
+
                 <button type="submit"
-                        class="admin-btn save-report-btn">
+                        class="admin-btn w-100">
 
                     <i class="bi bi-check2"></i>
 
@@ -444,231 +549,197 @@
 
         </section>
 
-        <!-- Notification Information -->
-
-        <div class="notification-info">
-
-            <i class="bi bi-info-circle"></i>
-
-            <p>
-                The citizen will receive an in-app notification
-                when this report is resolved or rejected.
-                An email notification will also be attempted.
-            </p>
-
-        </div>
-
     </div>
 
 </div>
-
-{{ report.latitude|json_script:"report-latitude" }}
-
-{{ report.longitude|json_script:"report-longitude" }}
 
 {% endblock %}
 
 
 {% block extra_js %}
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <script>
 
-    document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function () {
 
-        // Location Map
+    const statusInput = document.getElementById(
+        "{{ form.status.id_for_label }}"
+    );
 
-        const latitude = Number(
-            JSON.parse(
-                document.getElementById("report-latitude").textContent
-            )
-        );
+    const remarksInput = document.getElementById(
+        "{{ form.admin_remarks.id_for_label }}"
+    );
 
-        const longitude = Number(
-            JSON.parse(
-                document.getElementById("report-longitude").textContent
-            )
-        );
+    const afterPhotoInput = document.getElementById(
+        "{{ form.after_photo.id_for_label }}"
+    );
 
-        const validLocation =
-            Number.isFinite(latitude) &&
-            Number.isFinite(longitude) &&
-            Math.abs(latitude) <= 90 &&
-            Math.abs(longitude) <= 180;
+    const afterPhotoSection = document.getElementById(
+        "afterPhotoSection"
+    );
 
-        if (validLocation) {
+    const preview = document.getElementById(
+        "afterPhotoPreview"
+    );
 
-            const directionsLink =
-                document.getElementById("directionsLink");
+    const statusHint = document.getElementById(
+        "statusHint"
+    );
 
-            directionsLink.href =
-                `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+    const hasExistingPhoto =
+        {% if report.after_photo %}true{% else %}false{% endif %};
 
-            directionsLink.hidden = false;
+    const originalSrc = preview.getAttribute("src");
 
-        }
-
-        if (validLocation && typeof L !== "undefined") {
-
-            const map = L.map("reportMap").setView(
-                [latitude, longitude],
-                16
-            );
-
-            L.tileLayer(
-                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                {
-                    attribution: "&copy; OpenStreetMap contributors",
-                    maxZoom: 19
-                }
-            ).addTo(map);
-
-            L.marker(
-                [latitude, longitude]
-            ).addTo(map)
-             .bindPopup("Reported waste location");
-
-        } else {
-
-            document.getElementById("reportMap").textContent =
-                "Map unavailable.";
-
-        }
+    let previewURL = null;
 
 
-        // Report Status Management
+    // Report Status Management
 
-        const statusInput =
-            document.getElementById("id_status");
+    function updateStatusFields() {
 
-        const remarksInput =
-            document.getElementById("id_admin_remarks");
+        const status = statusInput.value;
 
-        const afterPhotoSection =
-            document.getElementById("afterPhotoSection");
+        const isResolved = status === "resolved";
 
-        const afterPhotoInput =
-            document.getElementById("id_after_photo");
+        const isRejected = status === "rejected";
 
-        const preview =
-            document.getElementById("afterPhotoPreview");
+        afterPhotoSection.hidden = !isResolved;
 
-        const statusHint =
-            document.getElementById("statusHint");
+        afterPhotoInput.disabled = !isResolved;
 
-        const hasExistingPhoto =
-            {% if report.after_photo %}true{% else %}false{% endif %};
+        afterPhotoInput.required =
+            isResolved && !hasExistingPhoto;
 
+        remarksInput.required = isRejected;
 
-        function updateStatusFields() {
+        statusHint.className = "report-status-hint";
 
-            const status = statusInput.value;
+        const hints = {
 
-            afterPhotoSection.hidden =
-                status !== "resolved";
+            pending:
+                "This report is awaiting administrator review.",
 
-            afterPhotoInput.disabled =
-                status !== "resolved";
+            accepted:
+                "The report has been reviewed and accepted.",
 
-            remarksInput.required =
-                status === "rejected";
+            in_progress:
+                "Waste cleanup is currently in progress.",
 
-            afterPhotoInput.required =
-                status === "resolved" && !hasExistingPhoto;
+            resolved:
+                "Upload photographic evidence of the cleaned location.",
 
-            statusHint.className = "status-hint";
+            rejected:
+                "A reason for rejecting this report is required."
 
+        };
 
-            const hints = {
+        statusHint.textContent = hints[status] || "";
 
-                pending:
-                    "This report is awaiting administrator review.",
+        if (isRejected) {
 
-                accepted:
-                    "The report has been verified and accepted.",
-
-                in_progress:
-                    "Waste cleanup is currently in progress.",
-
-                resolved:
-                    "Upload photographic evidence of the cleaned location.",
-
-                rejected:
-                    "Provide a reason for rejecting this report."
-
-            };
-
-            statusHint.textContent = hints[status] || "";
-
-
-            if (status === "rejected") {
-
-                statusHint.classList.add("danger-hint");
-
-            }
-
-            if (status === "resolved") {
-
-                statusHint.classList.add("success-hint");
-
-            }
+            statusHint.classList.add("report-hint-danger");
 
         }
 
-        statusInput.addEventListener(
-            "change",
-            updateStatusFields
-        );
+        if (isResolved) {
 
-        updateStatusFields();
+            statusHint.classList.add("report-hint-success");
+
+        }
+
+    }
+
+    statusInput.addEventListener(
+        "change",
+        updateStatusFields
+    );
+
+    updateStatusFields();
 
 
-        // Image Preview
+    // Reset image preview
 
-        let previewURL = null;
+    function resetPreview() {
 
-        afterPhotoInput.addEventListener("change", function () {
+        if (previewURL) {
 
-            const file = this.files[0];
+            URL.revokeObjectURL(previewURL);
 
-            if (!file) return;
+            previewURL = null;
 
-            if (file.size > 5 * 1024 * 1024) {
+        }
 
-                alert("The image must not exceed 5 MB.");
+        if (originalSrc) {
 
-                this.value = "";
-
-                return;
-
-            }
-
-            if (!file.type.startsWith("image/")) {
-
-                alert("Please select an image file.");
-
-                this.value = "";
-
-                return;
-
-            }
-
-            if (previewURL) {
-
-                URL.revokeObjectURL(previewURL);
-
-            }
-
-            previewURL = URL.createObjectURL(file);
-
-            preview.src = previewURL;
+            preview.src = originalSrc;
 
             preview.hidden = false;
 
-        });
+        } else {
+
+            preview.removeAttribute("src");
+
+            preview.hidden = true;
+
+        }
+
+    }
+
+
+    // Cleanup Photo Preview and Validation
+
+    afterPhotoInput.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (!file) {
+
+            resetPreview();
+
+            return;
+
+        }
+
+        if (!file.type.startsWith("image/")) {
+
+            alert("Please select a valid image file.");
+
+            this.value = "";
+
+            resetPreview();
+
+            return;
+
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+
+            alert("Image size must not exceed 5 MB.");
+
+            this.value = "";
+
+            resetPreview();
+
+            return;
+
+        }
+
+        if (previewURL) {
+
+            URL.revokeObjectURL(previewURL);
+
+        }
+
+        previewURL = URL.createObjectURL(file);
+
+        preview.src = previewURL;
+
+        preview.hidden = false;
 
     });
+
+});
 
 </script>
 
